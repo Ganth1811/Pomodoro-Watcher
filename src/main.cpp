@@ -19,20 +19,20 @@
 // --- Cấu hình Wi-Fi (Auto-Reconnect) ---
 #define WIFI_SSID_WOKWI "Wokwi-GUEST"
 #define WIFI_PASS_WOKWI ""
-#define WIFI_SSID_REAL "YOUR_WIFI_SSID"         // <-- Thay tên Wi-Fi khi chạy mạch thật
-#define WIFI_PASS_REAL "YOUR_WIFI_PASSWORD"     // <-- Thay mật khẩu Wi-Fi khi chạy mạch thật
+#define WIFI_SSID_REAL "YOUR_WIFI_SSID"     // <-- Thay tên Wi-Fi khi chạy mạch thật
+#define WIFI_PASS_REAL "YOUR_WIFI_PASSWORD" // <-- Thay mật khẩu Wi-Fi khi chạy mạch thật
 
 // --- Cấu hình EMQX Cloud (MQTT TLS Port 8883) ---
 #define MQTT_BROKER_HOST "y1f77411.ala.asia-southeast1.emqxsl.com"
 #define MQTT_BROKER_PORT 8883
 #define MQTT_USERNAME "ESP"
-#define MQTT_PASSWORD "ESP1234"      // <-- Thay mật khẩu MQTT user ESP của bạn
+#define MQTT_PASSWORD "ESP1234" // <-- Thay mật khẩu MQTT user ESP của bạn
 
 // --- Cấu hình Firebase Realtime Database (theo 4.4 ESP32 Cloud.pdf) ---
 // Chỉ điền host KHÔNG kèm "https://" và KHÔNG có dấu "/" ở cuối
 // Ví dụ: "smart-study-desk-default-rtdb.firebaseio.com"
-#define FIREBASE_HOST "https://pomodoro-609d4-default-rtdb.asia-southeast1.firebasedatabase.app"      // <-- Thay Firebase Host của bạn
-#define FIREBASE_AUTH "E7bfgkFSgxL9QryTKIjiBoxia1fPNtyRoOPlyFpQ"  // <-- Thay Database Secret Key của bạn
+#define FIREBASE_HOST "pomodoro-609d4-default-rtdb.asia-southeast1.firebasedatabase.app" // <-- Thay Firebase Host của bạn
+#define FIREBASE_AUTH "E7bfgkFSgxL9QryTKIjiBoxia1fPNtyRoOPlyFpQ"                                 // <-- Thay Database Secret Key của bạn
 
 // --- MQTT Topics (khớp 100% với Node-RED flows.json) ---
 #define TOPIC_TELEMETRY "study_desk/telemetry"
@@ -58,17 +58,18 @@
 #define DHT_TYPE DHT22
 
 // --- Ngưỡng cảm biến & Thời gian ---
-#define DIST_PRESENT_CM 50          // < 50cm: có người ngồi tại bàn
-#define LDR_DARK_THRESHOLD 2000     // > 2000: trời tối (module LDR chuẩn / Wokwi)
-#define NOISE_THRESHOLD 2500        // > 2500: môi trường ồn ào
-#define FIRE_ALARM_THRESHOLD 2200   // >= 2200: kích hoạt báo cháy (MQ-2 Wokwi)
-#define FIRE_CLEAR_THRESHOLD 1800   // < 1800: tắt báo cháy (hysteresis tránh nhấp nháy)
-#define MAX_BREAK_MINUTES 10        // Giới hạn thời gian nghỉ tối đa (phút)
+#define DIST_PRESENT_CM 50        // < 50cm: có người ngồi tại bàn
+#define LDR_DARK_THRESHOLD 2000   // > 2000: trời tối (module LDR chuẩn / Wokwi)
+#define NOISE_THRESHOLD 2500      // > 2500: môi trường ồn ào
+#define FIRE_ALARM_THRESHOLD 3200 // >= 3200: kích hoạt báo cháy (lọc mức cao cho MQ-2 Wokwi)
+#define FIRE_CLEAR_THRESHOLD 2600 // < 2600: tắt báo cháy (hysteresis tránh nhấp nháy)
+#define MAX_BREAK_MINUTES 10      // Giới hạn thời gian nghỉ tối đa (phút)
 
-#define SENSOR_INTERVAL_MS 300      // Chu kỳ quét cảm biến
-#define LEAVE_DEBOUNCE_MS 3000      // Rời bàn liên tục 3s mới tính 1 lần
-#define NOISE_DEBOUNCE_MS 5000      // Ồn liên tục 5s mới tính 1 lần vi phạm
-#define SUBVIEW_TIMEOUT_MS 4000     // Tự thoát màn hình phụ (phím C / D) sau 4s
+#define SENSOR_INTERVAL_MS 300  // Chu kỳ quét cảm biến
+#define LEAVE_DEBOUNCE_MS 3000  // Rời bàn liên tục 3s mới tính 1 lần
+#define NOISE_DEBOUNCE_MS 5000  // Ồn liên tục 5s mới tính 1 lần vi phạm
+#define FIRE_DEBOUNCE_MS 1500   // Khí gas vượt ngưỡng liên tục 1.5s mới báo cháy
+#define SUBVIEW_TIMEOUT_MS 4000 // Tự thoát màn hình phụ (phím C / D) sau 4s
 #define WIFI_RETRY_INTERVAL_MS 10000
 #define MQTT_RETRY_INTERVAL_MS 5000
 #define CLOUD_LOG_INTERVAL_MS 15000 // Gửi log cảm biến lên Firebase mỗi 15 giây
@@ -94,9 +95,9 @@ enum SubViewMode
 
 enum LampMode
 {
-  LAMP_AUTO,      // Tự động theo cảm biến LDR + biến trở Dimmer khi đang học
-  LAMP_FORCE_ON,  // Bật cưỡng bức từ Web
-  LAMP_FORCE_OFF  // Tắt cưỡng bức từ Web
+  LAMP_AUTO,     // Tự động theo cảm biến LDR + biến trở Dimmer khi đang học
+  LAMP_FORCE_ON, // Bật cưỡng bức từ Web
+  LAMP_FORCE_OFF // Tắt cưỡng bức từ Web
 };
 
 struct StudySession
@@ -142,8 +143,17 @@ namespace CloudSync
 
   String buildUrl(const char *path)
   {
+    String host = FIREBASE_HOST;
+    host.trim();
+    if (host.startsWith("https://"))
+      host.remove(0, 8);
+    else if (host.startsWith("http://"))
+      host.remove(0, 7);
+    while (host.endsWith("/"))
+      host.remove(host.length() - 1);
+
     String url = "https://";
-    url += FIREBASE_HOST;
+    url += host;
     url += path;
     url += ".json?auth=";
     url += FIREBASE_AUTH;
@@ -419,13 +429,13 @@ namespace WebComm
     publishJson(TOPIC_NOTIFY, buf);
   }
 
-  void sendCongratEmail(const StudySession &s)
+  void sendSessionSummaryEmail(const StudySession &s, bool earlyExit, int actualStudyMin)
   {
-    char buf[160];
+    char buf[200];
     snprintf(
         buf, sizeof(buf),
-        "{\"event\":\"session_complete\",\"study_min\":%d,\"leaves\":%d,\"noise_alerts\":%d}",
-        s.totalStudyMin, s.leaveDeskCount, s.noiseViolationCount);
+        "{\"event\":\"session_complete\",\"early_exit\":%s,\"study_min\":%d,\"leaves\":%d,\"noise_alerts\":%d}",
+        earlyExit ? "true" : "false", actualStudyMin, s.leaveDeskCount, s.noiseViolationCount);
     publishJson(TOPIC_EMAIL, buf);
   }
 }
@@ -490,7 +500,13 @@ namespace Hardware
 
   int readGasRaw()
   {
-    return analogRead(PIN_GAS_FIRE);
+    // Đọc trung bình 8 mẫu để lọc nhiễu gai ADC trên GPIO 39
+    long sum = 0;
+    for (int i = 0; i < 8; i++)
+    {
+      sum += analogRead(PIN_GAS_FIRE);
+    }
+    return (int)(sum / 8);
   }
 
   bool readDHT(float &tempOut, float &humOut)
@@ -755,6 +771,8 @@ int currentLampPwm = 0;
 // Cờ cảnh báo cháy
 bool isFireAlarm = false;
 bool sirenToggle = false;
+bool gasHighPending = false;
+unsigned long gasHighStartMs = 0;
 
 // Cờ theo dõi rời bàn & tiếng ồn
 bool wasPresent = true, leaveCounted = false;
@@ -825,12 +843,13 @@ void finishSession(bool earlyExit)
   if (earlyExit)
   {
     Hardware::beep(1, 400);
+    int actualMin = (session.totalStudyElapsedSec > 0) ? (int)((session.totalStudyElapsedSec + 59) / 60) : 0;
+    WebComm::sendSessionSummaryEmail(session, true, actualMin);
   }
   else
   {
     Hardware::beep(3, 600, 250);
-    WebComm::sendCongratEmail(session);
-    CloudSync::pushSessionComplete(session);
+    WebComm::sendSessionSummaryEmail(session, false, session.totalStudyMin);
   }
 
   delay(3000);
@@ -1142,23 +1161,42 @@ void processSensors(unsigned long now)
     Hardware::readDHT(currentTempC, currentHumPct);
   }
 
-  // 1. ƯU TIÊN CAO NHẤT: Kiểm tra báo cháy 24/7
-  if (!isFireAlarm && currentGasRaw >= FIRE_ALARM_THRESHOLD)
+  // 1. ƯU TIÊN CAO NHẤT: Kiểm tra báo cháy 24/7 (có debounce 1.5s chống nhiễu nhảy lung tung)
+  if (!isFireAlarm)
   {
-    isFireAlarm = true;
-    isShowingLcdMessage = false;
-    sirenToggle = true;
-    Hardware::setAlarmSiren(true);
-    Display::showFireAlarm(currentGasRaw);
-    WebComm::sendFireAlarm(currentGasRaw, currentTempC);
+    if (currentGasRaw >= FIRE_ALARM_THRESHOLD)
+    {
+      if (!gasHighPending)
+      {
+        gasHighPending = true;
+        gasHighStartMs = now;
+      }
+      else if (now >= gasHighStartMs && (now - gasHighStartMs >= FIRE_DEBOUNCE_MS))
+      {
+        isFireAlarm = true;
+        gasHighPending = false;
+        sirenToggle = true;
+        isShowingLcdMessage = false;
+        Hardware::setAlarmSiren(true);
+        Display::showFireAlarm(currentGasRaw);
+        WebComm::sendFireAlarm(currentGasRaw, currentTempC);
+        publishTelemetryNow();
+      }
+    }
+    else
+    {
+      gasHighPending = false;
+    }
   }
-  else if (isFireAlarm)
+  else
   {
     if (currentGasRaw < FIRE_CLEAR_THRESHOLD)
     {
       isFireAlarm = false;
+      gasHighPending = false;
       Hardware::setAlarmSiren(false);
       restoreCurrentScreen();
+      publishTelemetryNow();
     }
     else
     {

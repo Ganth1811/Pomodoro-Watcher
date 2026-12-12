@@ -4,7 +4,7 @@
         "type": "tab",
         "label": "Pomodoro",
         "disabled": false,
-        "info": "",
+        "info": "Smart Study Station - Node-RED Dashboard 2.0 & Remote Control",
         "env": []
     },
     {
@@ -55,7 +55,7 @@
         "navigationStyle": "default",
         "titleBarStyle": "default",
         "showReconnectNotification": true,
-        "notificationDisplayTime": 1,
+        "notificationDisplayTime": 4,
         "showDisconnectNotification": true,
         "allowInstall": false
     },
@@ -74,7 +74,7 @@
             "density": "default",
             "pagePadding": "12px",
             "groupGap": "12px",
-            "groupBorderRadius": "4px",
+            "groupBorderRadius": "6px",
             "widgetGap": "12px"
         }
     },
@@ -118,7 +118,7 @@
     {
         "id": "161a0531c965b9da",
         "type": "ui-group",
-        "name": "Environment",
+        "name": "Môi Trường & Cảm Biến",
         "page": "47e06b0a0ffa8bf8",
         "width": 6,
         "height": 1,
@@ -132,42 +132,9 @@
         "tab": ""
     },
     {
-        "id": "e2e81ede2784c3fd",
-        "type": "ui-spacer",
-        "group": "161a0531c965b9da",
-        "name": "spacer",
-        "tooltip": "",
-        "order": 7,
-        "width": 1,
-        "height": 1,
-        "className": ""
-    },
-    {
-        "id": "fe33343257c3a25c",
-        "type": "ui-spacer",
-        "group": "161a0531c965b9da",
-        "name": "spacer",
-        "tooltip": "",
-        "order": 8,
-        "width": 1,
-        "height": 1,
-        "className": ""
-    },
-    {
-        "id": "d606f966de2652b5",
-        "type": "ui-spacer",
-        "group": "161a0531c965b9da",
-        "name": "spacer",
-        "tooltip": "",
-        "order": 9,
-        "width": 1,
-        "height": 1,
-        "className": ""
-    },
-    {
         "id": "33e35431cdeb05fe",
         "type": "ui-group",
-        "name": "States",
+        "name": "Trạng Thái & Giám Sát",
         "page": "47e06b0a0ffa8bf8",
         "width": 6,
         "height": 1,
@@ -181,20 +148,62 @@
         "tab": ""
     },
     {
+        "id": "c94a71f0e2d348b1",
+        "type": "ui-group",
+        "name": "Điều Khiển Từ Xa & Nhắn Tin LCD",
+        "page": "47e06b0a0ffa8bf8",
+        "width": 6,
+        "height": 1,
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "b18fb5a246de9a7c",
+        "type": "ui-group",
+        "name": "Lịch Sử Buổi Học",
+        "page": "47e06b0a0ffa8bf8",
+        "width": 6,
+        "height": 1,
+        "order": 4,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "a101c0de00000000",
+        "type": "comment",
+        "z": "1e0103913cca0c1d",
+        "name": "1. TELEMETRY THỜI GIAN THỰC (study_desk/telemetry)",
+        "info": "Nhận JSON telemetry mỗi 3s từ ESP32 và cập nhật Gauges, Charts cùng trạng thái bàn học.",
+        "x": 240,
+        "y": 40,
+        "wires": []
+    },
+    {
         "id": "0cf0b05b84de094c",
         "type": "mqtt in",
         "z": "1e0103913cca0c1d",
-        "name": "",
+        "name": "Telemetry In",
         "topic": "study_desk/telemetry",
-        "qos": "2",
+        "qos": "1",
         "datatype": "json",
         "broker": "83b065831855cf5e",
         "nl": false,
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 140,
-        "y": 160,
+        "x": 130,
+        "y": 200,
         "wires": [
             [
                 "88a494124e38b2a4"
@@ -205,16 +214,16 @@
         "id": "88a494124e38b2a4",
         "type": "function",
         "z": "1e0103913cca0c1d",
-        "name": "function 1",
-        "func": "const d = msg.payload;\nconst states = [\"NGHI (IDLE)\", \"MAN HINH CHAO\", \"CAI DAT\", \"CAI DAT\", \"CAI DAT\", \"DANG HOC\", \"TAM DUNG\"];\n\nreturn [\n    { payload: d.temp },                                // Out 1 -> ui-gauge (Nhiệt độ °C) & ui-chart\n    { payload: d.hum },                                 // Out 2 -> ui-gauge (Độ ẩm %)\n    { payload: Math.round((d.noise / 4095) * 100) },    // Out 3 -> ui-gauge (Độ ồn %) & ui-chart\n    { payload: d.gas },                                 // Out 4 -> ui-gauge (Khí Gas / Báo cháy)\n    { payload: states[d.state] || \"UNKNOWN\" },          // Out 5 -> ui-text (Trạng thái hiện tại)\n    { payload: `Rời bàn: ${d.leaves} lần | Ồn: ${d.noise_alerts} lần | Đèn: ${Math.round(d.lamp / 255 * 100)}%` } // Out 6 -> ui-text\n];",
-        "outputs": 6,
+        "name": "Phân tích Telemetry",
+        "func": "const d = msg.payload || {};\nconst states = [\n    \"NGHỈ (IDLE)\",\n    \"MÀN HÌNH CHÀO\",\n    \"CÀI ĐẶT TỔNG TG\",\n    \"CÀI ĐẶT CHU KỲ\",\n    \"CÀI ĐẶT TG NGHỈ\",\n    \"ĐANG HỌC\",\n    \"TẠM DỪNG\"\n];\n\nconst temp = Number(d.temp) || 0;\nconst hum = Number(d.hum) || 0;\nconst noiseRaw = Number(d.noise) || 0;\nconst noisePct = Math.min(100, Math.max(0, Math.round((noiseRaw / 4095) * 100)));\nconst gas = Number(d.gas) || 0;\nconst dist = (d.dist !== undefined) ? Number(d.dist) : 999;\nconst ldr = Number(d.ldr) || 0;\nconst lampPwm = Number(d.lamp) || 0;\nconst lampPct = Math.min(100, Math.max(0, Math.round((lampPwm / 255) * 100)));\nconst leaves = Number(d.leaves) || 0;\nconst noiseAlerts = Number(d.noise_alerts) || 0;\n\n// Đồng bộ cờ báo cháy theo ngưỡng trễ giống ESP32 (>= 2200 bật, < 1800 tắt)\nlet isFire = flow.get(\"is_fire_alarm\") || false;\nif (gas >= 2200) isFire = true;\nelse if (gas < 1800) isFire = false;\nflow.set(\"is_fire_alarm\", isFire);\nflow.set(\"latest_telemetry\", d);\n\n// Chuỗi trạng thái chính (hỗ trợ mở rộng hiển thị pha nghỉ & đồng hồ nếu ESP gửi thêm)\nlet stateText = states[d.state] || \"KHÔNG RÕ\";\nif (d.state === 5 && d.is_break) {\n    stateText = \"NGHỈ GIẢI LAO\";\n}\nif ((d.state === 5 || d.state === 6) && d.cycle_sec !== undefined && d.target_min !== undefined) {\n    const mm = String(Math.floor(Number(d.cycle_sec) / 60)).padStart(2, \"0\");\n    const ss = String(Number(d.cycle_sec) % 60).padStart(2, \"0\");\n    const tm = String(Number(d.target_min)).padStart(2, \"0\");\n    stateText += ` (${mm}:${ss} / ${tm}:00)`;\n}\nif (isFire) {\n    stateText = `🚨 CẢNH BÁO CHÁY! (GAS: ${gas})`;\n}\n\nconst lampModeMap = { on: \"Web Bật\", off: \"Web Tắt\", auto: \"Tự động\" };\nconst lampModeTag = d.lamp_mode ? ` [${lampModeMap[d.lamp_mode] || d.lamp_mode}]` : \"\";\nconst lampText = (lampPct > 0 ? `BẬT (${lampPct}%)` : \"TẮT\") + lampModeTag;\nconst monitorText = `Rời bàn: ${leaves} lần | Ồn: ${noiseAlerts} lần | Đèn: ${lampText}`;\n\nconst presentText = dist < 50 ? `Có người ngồi (${dist.toFixed(1)} cm)` : `Vắng mặt (${dist >= 900 ? \">400\" : dist.toFixed(1)} cm)`;\nconst lightText = ldr > 2000 ? `Trời tối (LDR: ${ldr})` : `Đủ sáng (LDR: ${ldr})`;\nconst sensorDetailText = `${presentText} | ${lightText}`;\n\nreturn [\n    { payload: temp },              // Out 1 -> Gauge & Chart Nhiệt độ (°C)\n    { payload: hum },               // Out 2 -> Gauge Độ ẩm (%)\n    { payload: noisePct },          // Out 3 -> Gauge & Chart Độ ồn (%)\n    { payload: gas },               // Out 4 -> Gauge Khí Gas / Khói (ADC)\n    { payload: stateText },         // Out 5 -> Text Trạng thái hiện tại\n    { payload: monitorText },       // Out 6 -> Text Giám sát vi phạm & Đèn\n    { payload: sensorDetailText }   // Out 7 -> Text Khoảng cách & Ánh sáng\n];",
+        "outputs": 7,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 320,
-        "y": 160,
+        "x": 360,
+        "y": 200,
         "wires": [
             [
                 "b2e0a24e9efb6aee",
@@ -235,6 +244,9 @@
             ],
             [
                 "6ec713b5c69b7d93"
+            ],
+            [
+                "a101c0de00000001"
             ]
         ]
     },
@@ -242,7 +254,7 @@
         "id": "b2e0a24e9efb6aee",
         "type": "ui-gauge",
         "z": "1e0103913cca0c1d",
-        "name": "Temperature",
+        "name": "Nhiệt độ",
         "group": "161a0531c965b9da",
         "order": 1,
         "value": "payload",
@@ -251,10 +263,10 @@
         "height": 3,
         "gtype": "gauge-half",
         "gstyle": "needle",
-        "title": "Temperature",
-        "alwaysShowTitle": false,
+        "title": "Nhiệt độ",
+        "alwaysShowTitle": true,
         "floatingTitlePosition": "top-left",
-        "units": "units",
+        "units": "",
         "icon": "",
         "prefix": "",
         "suffix": "°C",
@@ -266,13 +278,13 @@
                 "textType": "label"
             },
             {
-                "from": "25",
+                "from": "28",
                 "color": "#ffc800",
                 "text": "",
                 "textType": "label"
             },
             {
-                "from": "33",
+                "from": "35",
                 "color": "#ea5353",
                 "text": "",
                 "textType": "label"
@@ -286,8 +298,70 @@
         "styleRounded": true,
         "styleGlow": false,
         "className": "",
-        "x": 550,
-        "y": 40,
+        "x": 640,
+        "y": 80,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fb95693227421446",
+        "type": "ui-chart",
+        "z": "1e0103913cca0c1d",
+        "group": "161a0531c965b9da",
+        "name": "Temperature Chart",
+        "label": "Biểu đồ Nhiệt độ (°C)",
+        "order": 5,
+        "chartType": "line",
+        "category": "Nhiệt độ",
+        "categoryType": "str",
+        "xAxisLabel": "Thời gian",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "°C",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "0",
+        "ymax": "50",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 3,
+        "showLegend": false,
+        "removeOlder": "10",
+        "removeOlderUnit": "60",
+        "removeOlderPoints": "",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": "4",
+        "className": "",
+        "interpolation": "linear",
+        "x": 670,
+        "y": 120,
         "wires": [
             []
         ]
@@ -296,7 +370,7 @@
         "id": "599db495374b70c0",
         "type": "ui-gauge",
         "z": "1e0103913cca0c1d",
-        "name": "Moisture",
+        "name": "Độ ẩm",
         "group": "161a0531c965b9da",
         "order": 2,
         "value": "payload",
@@ -305,23 +379,23 @@
         "height": 3,
         "gtype": "gauge-half",
         "gstyle": "needle",
-        "title": "Moisture",
-        "alwaysShowTitle": false,
+        "title": "Độ ẩm",
+        "alwaysShowTitle": true,
         "floatingTitlePosition": "top-left",
-        "units": "units",
+        "units": "",
         "icon": "",
         "prefix": "",
         "suffix": "%",
         "segments": [
             {
                 "from": "0",
-                "color": "#5cd65c",
+                "color": "#ffc800",
                 "text": "",
                 "textType": "label"
             },
             {
                 "from": "40",
-                "color": "#ffc800",
+                "color": "#5cd65c",
                 "text": "",
                 "textType": "label"
             },
@@ -340,8 +414,8 @@
         "styleRounded": true,
         "styleGlow": false,
         "className": "",
-        "x": 560,
-        "y": 120,
+        "x": 630,
+        "y": 160,
         "wires": [
             []
         ]
@@ -350,7 +424,7 @@
         "id": "a93a61c3181b4652",
         "type": "ui-gauge",
         "z": "1e0103913cca0c1d",
-        "name": "Noise Level",
+        "name": "Độ ồn",
         "group": "161a0531c965b9da",
         "order": 3,
         "value": "payload",
@@ -359,10 +433,10 @@
         "height": 3,
         "gtype": "gauge-half",
         "gstyle": "needle",
-        "title": "Noise Level",
-        "alwaysShowTitle": false,
+        "title": "Độ ồn",
+        "alwaysShowTitle": true,
         "floatingTitlePosition": "top-left",
-        "units": "units",
+        "units": "",
         "icon": "",
         "prefix": "",
         "suffix": "%",
@@ -380,7 +454,7 @@
                 "textType": "label"
             },
             {
-                "from": "60",
+                "from": "61",
                 "color": "#ea5353",
                 "text": "",
                 "textType": "label"
@@ -394,8 +468,70 @@
         "styleRounded": true,
         "styleGlow": false,
         "className": "",
-        "x": 570,
-        "y": 160,
+        "x": 630,
+        "y": 200,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e661552e61e007a9",
+        "type": "ui-chart",
+        "z": "1e0103913cca0c1d",
+        "group": "161a0531c965b9da",
+        "name": "Noise Chart",
+        "label": "Biểu đồ Độ ồn (%)",
+        "order": 6,
+        "chartType": "line",
+        "category": "Độ ồn",
+        "categoryType": "str",
+        "xAxisLabel": "Thời gian",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "%",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "0",
+        "ymax": "100",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 3,
+        "showLegend": false,
+        "removeOlder": "10",
+        "removeOlderUnit": "60",
+        "removeOlderPoints": "",
+        "colors": [
+            "#ff7f0e",
+            "#0095ff",
+            "#ff0000",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": "4",
+        "className": "",
+        "interpolation": "linear",
+        "x": 650,
+        "y": 240,
         "wires": [
             []
         ]
@@ -404,7 +540,7 @@
         "id": "6445bb9df2630254",
         "type": "ui-gauge",
         "z": "1e0103913cca0c1d",
-        "name": "Smoke Level",
+        "name": "Khí Gas / Khói",
         "group": "161a0531c965b9da",
         "order": 4,
         "value": "payload",
@@ -413,13 +549,13 @@
         "height": 3,
         "gtype": "gauge-half",
         "gstyle": "needle",
-        "title": "Noise Level",
-        "alwaysShowTitle": false,
+        "title": "Khí Gas / Khói (MQ-2)",
+        "alwaysShowTitle": true,
         "floatingTitlePosition": "top-left",
-        "units": "units",
+        "units": "",
         "icon": "",
         "prefix": "",
-        "suffix": "ADC",
+        "suffix": " ADC",
         "segments": [
             {
                 "from": "0",
@@ -448,132 +584,8 @@
         "styleRounded": true,
         "styleGlow": false,
         "className": "",
-        "x": 590,
-        "y": 240,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "fb95693227421446",
-        "type": "ui-chart",
-        "z": "1e0103913cca0c1d",
-        "group": "161a0531c965b9da",
-        "name": "Temperature Chart",
-        "label": "Temp chart",
-        "order": 5,
-        "chartType": "line",
-        "category": "temperature",
-        "categoryType": "str",
-        "xAxisLabel": "Time",
-        "xAxisProperty": "",
-        "xAxisPropertyType": "timestamp",
-        "xAxisType": "time",
-        "xAxisFormat": "",
-        "xAxisFormatType": "auto",
-        "xmin": "",
-        "xmax": "",
-        "yAxisLabel": "Temperature",
-        "yAxisProperty": "payload",
-        "yAxisPropertyType": "msg",
-        "ymin": "0",
-        "ymax": "50",
-        "bins": 10,
-        "action": "append",
-        "stackSeries": false,
-        "pointShape": "circle",
-        "pointRadius": 4,
-        "showLegend": true,
-        "removeOlder": "10",
-        "removeOlderUnit": "60",
-        "removeOlderPoints": "",
-        "colors": [
-            "#0095ff",
-            "#ff0000",
-            "#ff7f0e",
-            "#2ca02c",
-            "#a347e1",
-            "#d62728",
-            "#ff9896",
-            "#9467bd",
-            "#c5b0d5"
-        ],
-        "textColor": [
-            "#666666"
-        ],
-        "textColorDefault": true,
-        "gridColor": [
-            "#e5e5e5"
-        ],
-        "gridColorDefault": true,
-        "width": 6,
-        "height": "4",
-        "className": "",
-        "interpolation": "linear",
-        "x": 570,
-        "y": 80,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "e661552e61e007a9",
-        "type": "ui-chart",
-        "z": "1e0103913cca0c1d",
-        "group": "161a0531c965b9da",
-        "name": "Noise Chart",
-        "label": "Noise chart",
-        "order": 6,
-        "chartType": "line",
-        "category": "noise",
-        "categoryType": "str",
-        "xAxisLabel": "Time",
-        "xAxisProperty": "",
-        "xAxisPropertyType": "timestamp",
-        "xAxisType": "time",
-        "xAxisFormat": "",
-        "xAxisFormatType": "auto",
-        "xmin": "",
-        "xmax": "",
-        "yAxisLabel": "Noise Level",
-        "yAxisProperty": "payload",
-        "yAxisPropertyType": "msg",
-        "ymin": "0",
-        "ymax": "100",
-        "bins": 10,
-        "action": "append",
-        "stackSeries": false,
-        "pointShape": "circle",
-        "pointRadius": 4,
-        "showLegend": true,
-        "removeOlder": "10",
-        "removeOlderUnit": "60",
-        "removeOlderPoints": "",
-        "colors": [
-            "#0095ff",
-            "#ff0000",
-            "#ff7f0e",
-            "#2ca02c",
-            "#a347e1",
-            "#d62728",
-            "#ff9896",
-            "#9467bd",
-            "#c5b0d5"
-        ],
-        "textColor": [
-            "#666666"
-        ],
-        "textColorDefault": true,
-        "gridColor": [
-            "#e5e5e5"
-        ],
-        "gridColorDefault": true,
-        "width": 6,
-        "height": "4",
-        "className": "",
-        "interpolation": "linear",
-        "x": 570,
-        "y": 200,
+        "x": 650,
+        "y": 280,
         "wires": [
             []
         ]
@@ -584,22 +596,22 @@
         "z": "1e0103913cca0c1d",
         "group": "33e35431cdeb05fe",
         "order": 1,
-        "width": 0,
-        "height": 0,
+        "width": 6,
+        "height": 1,
         "name": "Current State",
-        "label": "Trạng Thái",
+        "label": "Trạng Thái Bàn Học",
         "format": "{{msg.payload}}",
-        "layout": "col-center",
+        "layout": "row-spread",
         "style": true,
         "font": "Helvetica, sans-serif",
-        "fontSize": "20",
-        "color": "#00e193",
-        "wrapText": false,
+        "fontSize": "18",
+        "color": "#0d74ce",
+        "wrapText": true,
         "className": "",
         "value": "payload",
         "valueType": "msg",
-        "x": 590,
-        "y": 300,
+        "x": 650,
+        "y": 320,
         "wires": []
     },
     {
@@ -608,22 +620,1042 @@
         "z": "1e0103913cca0c1d",
         "group": "33e35431cdeb05fe",
         "order": 2,
-        "width": 0,
-        "height": 0,
+        "width": 6,
+        "height": 1,
         "name": "Monitor",
-        "label": "Giám Sát",
+        "label": "Giám Sát Phiên Học",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": true,
+        "font": "Helvetica, sans-serif",
+        "fontSize": "16",
+        "color": "#dc2626",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 650,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "a101c0de00000001",
+        "type": "ui-text",
+        "z": "1e0103913cca0c1d",
+        "group": "33e35431cdeb05fe",
+        "order": 3,
+        "width": 6,
+        "height": 1,
+        "name": "Desk Sensors",
+        "label": "Hiện Diện & Ánh Sáng",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": true,
+        "font": "Helvetica, sans-serif",
+        "fontSize": "15",
+        "color": "#334155",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 650,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "a101c0de00000002",
+        "type": "ui-text",
+        "z": "1e0103913cca0c1d",
+        "group": "33e35431cdeb05fe",
+        "order": 4,
+        "width": 6,
+        "height": 1,
+        "name": "Recent Activity",
+        "label": "Sự Kiện / Lệnh Gần Nhất",
         "format": "{{msg.payload}}",
         "layout": "col-center",
         "style": true,
         "font": "Helvetica, sans-serif",
-        "fontSize": "20",
-        "color": "#e10000",
-        "wrapText": false,
+        "fontSize": "14",
+        "color": "#475569",
+        "wrapText": true,
         "className": "",
         "value": "payload",
         "valueType": "msg",
-        "x": 580,
-        "y": 360,
+        "x": 960,
+        "y": 800,
+        "wires": []
+    },
+    {
+        "id": "b202c0de00000000",
+        "type": "comment",
+        "z": "1e0103913cca0c1d",
+        "name": "2. LỊCH SỬ BUỔI HỌC (RAM + FIREBASE REALTIME DATABASE CLOUD)",
+        "info": "Đồng bộ lịch sử buổi học lên Firebase Realtime Database (REST API theo 4.4 ESP32 Cloud.pdf). Thay FIREBASE_HOST và FIREBASE_AUTH trong node 'Lưu Lịch sử & Đồng bộ Firebase'.",
+        "x": 280,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "b202c0de00000001",
+        "type": "inject",
+        "z": "1e0103913cca0c1d",
+        "name": "Khởi tạo & Tải Firebase",
+        "props": [
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "0.2",
+        "topic": "init_history",
+        "x": 150,
+        "y": 520,
+        "wires": [
+            [
+                "0a90b5b1d3cc25ff"
+            ]
+        ]
+    },
+    {
+        "id": "b202c0de00000002",
+        "type": "ui-button",
+        "z": "1e0103913cca0c1d",
+        "group": "b18fb5a246de9a7c",
+        "name": "Xóa lịch sử",
+        "label": "Xóa lịch sử",
+        "order": 2,
+        "width": 3,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "Xóa danh sách lịch sử trên RAM (và Firebase nếu đã cấu hình)",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "delete-outline",
+        "iconPosition": "left",
+        "payload": "clear",
+        "payloadType": "str",
+        "topic": "clear_history",
+        "topicType": "str",
+        "buttonColor": "#64748b",
+        "textColor": "#ffffff",
+        "iconColor": "#ffffff",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 120,
+        "y": 565,
+        "wires": [
+            [
+                "0a90b5b1d3cc25ff"
+            ]
+        ]
+    },
+    {
+        "id": "b202c0de00000003",
+        "type": "ui-button",
+        "z": "1e0103913cca0c1d",
+        "group": "b18fb5a246de9a7c",
+        "name": "Tải từ Firebase",
+        "label": "Tải từ Firebase",
+        "order": 3,
+        "width": 3,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "Đồng bộ lại lịch sử buổi học từ Firebase Realtime Database",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "cloud-download-outline",
+        "iconPosition": "left",
+        "payload": "load",
+        "payloadType": "str",
+        "topic": "load_firebase",
+        "topicType": "str",
+        "buttonColor": "#0d74ce",
+        "textColor": "#ffffff",
+        "iconColor": "#ffffff",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 130,
+        "y": 610,
+        "wires": [
+            [
+                "0a90b5b1d3cc25ff"
+            ]
+        ]
+    },
+    {
+        "id": "7ea5e6a58bede927",
+        "type": "mqtt in",
+        "z": "1e0103913cca0c1d",
+        "name": "Session Complete In",
+        "topic": "study_desk/email",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "83b065831855cf5e",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 655,
+        "wires": [
+            [
+                "0a90b5b1d3cc25ff",
+                "d303c0de00000007"
+            ]
+        ]
+    },
+    {
+        "id": "0a90b5b1d3cc25ff",
+        "type": "function",
+        "z": "1e0103913cca0c1d",
+        "name": "Lưu Lịch sử & Đồng bộ Firebase",
+        "func": "// PLACEHOLDER: Điền Firebase Realtime Database Host & Secret Key (theo 4.4 ESP32 Cloud.pdf)\n// Host KHÔNG kèm https:// và dấu /, ví dụ: \"smart-study-desk-default-rtdb.firebaseio.com\"\nconst FIREBASE_HOST = \"YOUR_FIREBASE_HOST\";\nconst FIREBASE_AUTH = \"YOUR_FIREBASE_AUTH_KEY\";\n\nconst fbConfigured = FIREBASE_HOST && !FIREBASE_HOST.includes(\"YOUR_FIREBASE\")\n    && FIREBASE_AUTH && !FIREBASE_AUTH.includes(\"YOUR_FIREBASE\");\nconst fbUrl = `https://${FIREBASE_HOST}/smart_study_station/web_history.json?auth=${FIREBASE_AUTH}`;\nconst nowStr = new Date().toLocaleTimeString(\"vi-VN\");\n\n// 1. Khởi tạo bảng khi mới mở Node-RED (hoặc bấm nút Tải từ Firebase)\nif (msg.topic === \"init_history\" || msg.topic === \"load_firebase\") {\n    const existing = flow.get(\"study_history\") || [];\n    if (fbConfigured) {\n        return [\n            { payload: existing },\n            msg.topic === \"load_firebase\" ? { payload: \"☁️ Đang đồng bộ lịch sử từ Firebase...\" } : null,\n            { payload: `[${nowStr}] Đang tải lịch sử từ Firebase Cloud` },\n            { method: \"GET\", url: fbUrl, _fbAction: \"load\" }\n        ];\n    }\n    return [\n        { payload: existing },\n        msg.topic === \"load_firebase\" ? { payload: \"⚠️ Chưa điền FIREBASE_HOST / FIREBASE_AUTH (đang chạy RAM)\" } : null,\n        { payload: `[${nowStr}] Hệ thống sẵn sàng (chế độ RAM, chờ Firebase API)` },\n        null\n    ];\n}\n\n// 2. Nếu bấm nút Xóa lịch sử\nif (msg.topic === \"clear_history\") {\n    flow.set(\"study_history\", []);\n    return [\n        { payload: [] },\n        { payload: fbConfigured ? \"🗑️ Đã xóa lịch sử trên RAM & Firebase\" : \"🗑️ Đã xóa lịch sử buổi học trên RAM\" },\n        { payload: `[${nowStr}] Đã xóa bảng lịch sử` },\n        fbConfigured ? { method: \"DELETE\", url: fbUrl, _fbAction: \"delete\" } : null\n    ];\n}\n\n// 3. Thêm phiên học mới hoàn tất vào RAM + đẩy lên Firebase Realtime Database\nlet history = flow.get(\"study_history\") || [];\nconst d = msg.payload || {};\n\nconst leaves = Number(d.leaves) || 0;\nconst noise = Number(d.noise_alerts) || 0;\nconst studyMin = Number(d.study_min) || 0;\n\nlet danhGia = \"Tốt\";\nif (leaves >= 3 || noise >= 3) {\n    danhGia = \"Mất tập trung\";\n} else if (leaves >= 1 || noise >= 1) {\n    danhGia = \"Khá\";\n}\n\nconst newRecord = {\n    thoi_gian: new Date().toLocaleString(\"vi-VN\"),\n    tong_phut: studyMin + \" phút\",\n    roi_ban: leaves,\n    vi_pham_on: noise,\n    danh_gia: danhGia,\n    ts: Date.now()\n};\n\nhistory.unshift(newRecord);\nif (history.length > 50) history.pop();\nflow.set(\"study_history\", history);\n\nreturn [\n    { payload: history },\n    { payload: `🎉 Hoàn thành phiên học ${studyMin} phút! Đánh giá: ${danhGia}` },\n    { payload: `[${nowStr}] Hoàn tất buổi học ${studyMin}p (${danhGia})` },\n    fbConfigured ? { method: \"POST\", url: fbUrl, payload: newRecord, _fbAction: \"save\" } : null\n];",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 570,
+        "wires": [
+            [
+                "77e87c9a319c2afb"
+            ],
+            [
+                "d303c0de00000010"
+            ],
+            [
+                "a101c0de00000002"
+            ],
+            [
+                "b202c0de00000004"
+            ]
+        ]
+    },
+    {
+        "id": "b202c0de00000004",
+        "type": "http request",
+        "z": "1e0103913cca0c1d",
+        "name": "Firebase RTDB REST",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 680,
+        "y": 600,
+        "wires": [
+            [
+                "b202c0de00000005"
+            ]
+        ]
+    },
+    {
+        "id": "b202c0de00000005",
+        "type": "function",
+        "z": "1e0103913cca0c1d",
+        "name": "Nạp lịch sử Firebase về Bảng",
+        "func": "if (msg._fbAction !== \"load\") return null;\nconst data = msg.payload;\nif (!data || typeof data !== \"object\") {\n    flow.set(\"study_history\", []);\n    return { payload: [] };\n}\nconst rows = Object.values(data)\n    .filter(item => item && typeof item === \"object\")\n    .sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0))\n    .slice(0, 50);\nflow.set(\"study_history\", rows);\nreturn { payload: rows };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 930,
+        "y": 600,
+        "wires": [
+            [
+                "77e87c9a319c2afb"
+            ]
+        ]
+    },
+    {
+        "id": "77e87c9a319c2afb",
+        "type": "ui-table",
+        "z": "1e0103913cca0c1d",
+        "group": "b18fb5a246de9a7c",
+        "name": "Bảng lịch sử",
+        "label": "Lịch sử buổi học",
+        "order": 1,
+        "width": 6,
+        "height": 5,
+        "maxrows": 10,
+        "passthru": false,
+        "autocols": false,
+        "showSearch": true,
+        "deselect": true,
+        "selectionType": "none",
+        "columns": [
+            {
+                "title": "Thời Gian",
+                "key": "thoi_gian",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Thời Lượng",
+                "key": "tong_phut",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "center"
+            },
+            {
+                "title": "Rời Bàn",
+                "key": "roi_ban",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "center"
+            },
+            {
+                "title": "Cảnh Báo Ồn",
+                "key": "vi_pham_on",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "center"
+            },
+            {
+                "title": "Đánh Giá",
+                "key": "danh_gia",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "center"
+            }
+        ],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "className": "",
+        "x": 650,
+        "y": 550,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d303c0de00000000",
+        "type": "comment",
+        "z": "1e0103913cca0c1d",
+        "name": "3. THÔNG BÁO PUSH (NTFY.SH), BÁO CHÁY 24/7 & EMAIL CHÚC MỪNG",
+        "info": "Xử lý study_desk/event, study_desk/notify, study_desk/alarm (đẩy qua ntfy.sh + popup web) và gửi Email qua Gmail SMTP.",
+        "x": 290,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "d303c0de00000001",
+        "type": "mqtt in",
+        "z": "1e0103913cca0c1d",
+        "name": "Focus Event In",
+        "topic": "study_desk/event",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "83b065831855cf5e",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 130,
+        "y": 750,
+        "wires": [
+            [
+                "d303c0de00000002"
+            ]
+        ]
+    },
+    {
+        "id": "d303c0de00000002",
+        "type": "function",
+        "z": "1e0103913cca0c1d",
+        "name": "Sự kiện Mất tập trung",
+        "func": "const d = msg.payload || {};\nconst nowStr = new Date().toLocaleTimeString(\"vi-VN\");\nlet alertText = \"\";\n\nif (d.event === \"leave_desk\") {\n    alertText = `⚠️ Phát hiện rời bàn học! (Lần thứ ${d.count || 1})`;\n} else if (d.event === \"noise_alert\") {\n    const pct = Math.min(100, Math.round(((Number(d.level) || 0) / 4095) * 100));\n    alertText = `🔊 Môi trường quá ồn! (Lần thứ ${d.count || 1} - Mức ồn: ${pct}%)`;\n} else {\n    alertText = `ℹ️ Sự kiện bàn học: ${JSON.stringify(d)}`;\n}\n\nreturn [\n    { payload: alertText },\n    { payload: `[${nowStr}] ${alertText}` }\n];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 750,
+        "wires": [
+            [
+                "d303c0de00000010"
+            ],
+            [
+                "a101c0de00000002"
+            ]
+        ]
+    },
+    {
+        "id": "d303c0de00000003",
+        "type": "mqtt in",
+        "z": "1e0103913cca0c1d",
+        "name": "Cycle Notify In",
+        "topic": "study_desk/notify",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "83b065831855cf5e",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 130,
+        "y": 820,
+        "wires": [
+            [
+                "d303c0de00000004"
+            ]
+        ]
+    },
+    {
+        "id": "d303c0de00000004",
+        "type": "function",
+        "z": "1e0103913cca0c1d",
+        "name": "Push Đổi Chu kỳ (ntfy)",
+        "func": "// PLACEHOLDER: Thay tên kênh ntfy.sh trên điện thoại của bạn vào hằng số dưới đây\nconst NTFY_TOPIC = \"pomodoro\";\n\nconst d = msg.payload || {};\nconst text = d.notify || \"Thông báo chuyển chu kỳ Pomodoro!\";\nconst nowStr = new Date().toLocaleTimeString(\"vi-VN\");\n\nconst ntfyMsg = {\n    url: `https://ntfy.sh/${NTFY_TOPIC}`,\n    headers: {\n        \"Title\": \"Smart Study Station - Pomodoro\",\n        \"Priority\": \"high\",\n        \"Tags\": \"books,alarm_clock\"\n    },\n    payload: text\n};\n\nreturn [\n    ntfyMsg,\n    { payload: `🔔 ${text}` },\n    { payload: `[${nowStr}] 🔔 ${text}` }\n];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 820,
+        "wires": [
+            [
+                "d303c0de00000009"
+            ],
+            [
+                "d303c0de00000010"
+            ],
+            [
+                "a101c0de00000002"
+            ]
+        ]
+    },
+    {
+        "id": "d303c0de00000005",
+        "type": "mqtt in",
+        "z": "1e0103913cca0c1d",
+        "name": "Fire Alarm In",
+        "topic": "study_desk/alarm",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "83b065831855cf5e",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 120,
+        "y": 890,
+        "wires": [
+            [
+                "d303c0de00000006"
+            ]
+        ]
+    },
+    {
+        "id": "d303c0de00000006",
+        "type": "function",
+        "z": "1e0103913cca0c1d",
+        "name": "Báo Cháy Khẩn Cấp 24/7",
+        "func": "// PLACEHOLDER: Thay tên kênh ntfy.sh trên điện thoại của bạn vào hằng số dưới đây\nconst NTFY_TOPIC = \"pomodoro\";\n\nconst d = msg.payload || {};\nflow.set(\"is_fire_alarm\", true);\n\nconst gas = d.gas !== undefined ? d.gas : \"N/A\";\nconst temp = d.temp !== undefined ? d.temp : \"N/A\";\nconst rawMsg = d.msg || \"KHẨN CẤP! Phát hiện khói/cháy tại bàn học!\";\nconst alertBody = `${rawMsg} (Khí Gas: ${gas} ADC | Nhiệt độ: ${temp}°C)`;\nconst nowStr = new Date().toLocaleTimeString(\"vi-VN\");\n\nconst ntfyUrgentMsg = {\n    url: `https://ntfy.sh/${NTFY_TOPIC}`,\n    headers: {\n        \"Title\": \"CANH BAO CHAY KHAN CAP - BAN HOC!\",\n        \"Priority\": \"urgent\",\n        \"Tags\": \"rotating_light,fire\"\n    },\n    payload: alertBody\n};\n\nreturn [\n    ntfyUrgentMsg,\n    { payload: `🚨 ${alertBody}` },\n    { payload: `[${nowStr}] 🚨 BÁO CHÁY! Gas=${gas}, Nhiệt=${temp}°C` }\n];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 890,
+        "wires": [
+            [
+                "d303c0de00000009"
+            ],
+            [
+                "d303c0de00000011"
+            ],
+            [
+                "a101c0de00000002"
+            ]
+        ]
+    },
+    {
+        "id": "d303c0de00000007",
+        "type": "function",
+        "z": "1e0103913cca0c1d",
+        "name": "Soạn Email Chúc mừng",
+        "func": "const d = msg.payload || {};\nconst studyMin = Number(d.study_min) || 0;\nconst leaves = Number(d.leaves) || 0;\nconst noise = Number(d.noise_alerts) || 0;\nconst finishedAt = new Date().toLocaleString(\"vi-VN\");\n\nlet danhGia = \"Tốt 🌟\";\nlet loiNhan = \"Bạn đã duy trì sự tập trung rất tuyệt vời. Hãy tiếp tục phát huy nhé!\";\nif (leaves >= 3 || noise >= 3) {\n    danhGia = \"Cần tập trung hơn ⚠️\";\n    loiNhan = \"Buổi học hôm nay có hơi nhiều xao nhãng. Lần tới hãy chọn không gian yên tĩnh và hạn chế rời bàn nhé!\";\n} else if (leaves >= 1 || noise >= 1) {\n    danhGia = \"Khá 👍\";\n    loiNhan = \"Bạn đã hoàn thành mục tiêu! Chỉ cần hạn chế rời bàn một chút nữa là đạt mức xuất sắc.\";\n}\n\nmsg.topic = `[Smart Study Station] Chúc mừng hoàn thành phiên học ${studyMin} phút!`;\nmsg.plaintext = [\n    `Chúc mừng bạn đã hoàn thành phiên học Pomodoro!`,\n    `- Thời điểm hoàn thành: ${finishedAt}`,\n    `- Tổng thời lượng học: ${studyMin} phút`,\n    `- Số lần rời bàn: ${leaves} lần`,\n    `- Số lần cảnh báo tiếng ồn: ${noise} lần`,\n    `- Đánh giá chung: ${danhGia}`,\n    ``,\n    loiNhan\n].join(\"\\n\");\n\nmsg.payload = `\n<div style=\"font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;\">\n  <div style=\"background: #0d74ce; color: #ffffff; padding: 16px 20px;\">\n    <h2 style=\"margin: 0; font-size: 18px;\">🎉 Hoàn Thành Phiên Học Pomodoro!</h2>\n  </div>\n  <div style=\"padding: 20px; color: #1e293b; line-height: 1.6;\">\n    <p>Xin chúc mừng! Bạn vừa hoàn tất mục tiêu học tập trên <b>Smart Study Station</b>:</p>\n    <table style=\"width: 100%; border-collapse: collapse; margin: 12px 0;\">\n      <tr><td style=\"padding: 8px; border-bottom: 1px solid #f1f5f9;\"><b>Thời gian hoàn tất:</b></td><td style=\"padding: 8px; border-bottom: 1px solid #f1f5f9;\">${finishedAt}</td></tr>\n      <tr><td style=\"padding: 8px; border-bottom: 1px solid #f1f5f9;\"><b>Tổng thời lượng học:</b></td><td style=\"padding: 8px; border-bottom: 1px solid #f1f5f9;\"><b>${studyMin} phút</b></td></tr>\n      <tr><td style=\"padding: 8px; border-bottom: 1px solid #f1f5f9;\"><b>Số lần rời bàn:</b></td><td style=\"padding: 8px; border-bottom: 1px solid #f1f5f9;\">${leaves} lần</td></tr>\n      <tr><td style=\"padding: 8px; border-bottom: 1px solid #f1f5f9;\"><b>Cảnh báo tiếng ồn:</b></td><td style=\"padding: 8px; border-bottom: 1px solid #f1f5f9;\">${noise} lần</td></tr>\n      <tr><td style=\"padding: 8px;\"><b>Đánh giá tập trung:</b></td><td style=\"padding: 8px;\"><b>${danhGia}</b></td></tr>\n    </table>\n    <p style=\"background: #f8fafc; padding: 12px; border-radius: 6px; margin-bottom: 0;\">${loiNhan}</p>\n  </div>\n</div>`;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 650,
+        "wires": [
+            [
+                "d303c0de00000008"
+            ]
+        ]
+    },
+    {
+        "id": "d303c0de00000008",
+        "type": "e-mail",
+        "z": "1e0103913cca0c1d",
+        "server": "smtp.gmail.com",
+        "port": "465",
+        "authtype": "BASIC",
+        "saslformat": true,
+        "token": "oauth2Response.access_token",
+        "secure": true,
+        "tls": true,
+        "name": "concaxcaiconcac2017@gmail.com",
+        "dname": "Gmail SMTP (Placeholder)",
+        "x": 680,
+        "y": 650,
+        "wires": []
+    },
+    {
+        "id": "d303c0de00000009",
+        "type": "http request",
+        "z": "1e0103913cca0c1d",
+        "name": "POST ntfy.sh",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 680,
+        "y": 840,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d303c0de00000010",
+        "type": "ui-notification",
+        "z": "1e0103913cca0c1d",
+        "ui": "b46d6c86eafb4502",
+        "position": "top right",
+        "colorDefault": true,
+        "color": "#0d74ce",
+        "displayTime": "4",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "Đóng",
+        "allowConfirm": false,
+        "confirmText": "OK",
+        "showInput": false,
+        "inputType": "text",
+        "inputLabel": "",
+        "raw": false,
+        "className": "",
+        "name": "Toast Thông báo Web",
+        "x": 960,
+        "y": 740,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d303c0de00000011",
+        "type": "ui-notification",
+        "z": "1e0103913cca0c1d",
+        "ui": "b46d6c86eafb4502",
+        "position": "top center",
+        "colorDefault": false,
+        "color": "#dc2626",
+        "displayTime": "10",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "Đã hiểu",
+        "allowConfirm": false,
+        "confirmText": "OK",
+        "showInput": false,
+        "inputType": "text",
+        "inputLabel": "",
+        "raw": false,
+        "className": "",
+        "name": "Popup Khẩn cấp / Lỗi",
+        "x": 960,
+        "y": 880,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c101c0de00000000",
+        "type": "comment",
+        "z": "1e0103913cca0c1d",
+        "name": "4. ĐIỀU KHIỂN TỪ XA: TẠO SESSION, BẬT/TẮT ĐÈN & NHẮN TIN LCD (study_desk/command)",
+        "info": "Publish JSON xuống topic study_desk/command:\n1. Tạo session: {\"cmd\":\"start_session\",\"total_min\":50,\"study_min\":25,\"break_min\":5}\n2. Tạm dừng / Tiếp tục: {\"cmd\":\"toggle_pause\"}\n3. Kết thúc sớm: {\"cmd\":\"stop_session\"}\n4. Điều khiển đèn (không chỉnh sáng): {\"cmd\":\"set_lamp\",\"state\":\"on\"|\"off\"|\"auto\"}\n5. Gửi tin nhắn LCD 16x2: {\"cmd\":\"lcd_message\",\"text\":\"...\",\"line1\":\"...\",\"line2\":\"...\",\"scroll\":false,\"duration_sec\":10}",
+        "x": 310,
+        "y": 980,
+        "wires": []
+    },
+    {
+        "id": "c101c0de00000010",
+        "type": "inject",
+        "z": "1e0103913cca0c1d",
+        "name": "Mặc định Form & Đèn",
+        "props": [
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "0.3",
+        "topic": "init_remote_ui",
+        "x": 150,
+        "y": 1030,
+        "wires": [
+            [
+                "c101c0de00000011"
+            ]
+        ]
+    },
+    {
+        "id": "c101c0de00000011",
+        "type": "function",
+        "z": "1e0103913cca0c1d",
+        "name": "Nạp thông số mặc định",
+        "func": "return [\n    { payload: { total_min: 50, study_min: 25, break_min: 5 } },\n    { payload: \"auto\" },\n    { payload: \"Chưa có lời nhắn nào được gửi\" }\n];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 1030,
+        "wires": [
+            [
+                "c101c0de00000001"
+            ],
+            [
+                "c101c0de00000004"
+            ],
+            [
+                "c101c0de00000014"
+            ]
+        ]
+    },
+    {
+        "id": "c101c0de00000001",
+        "type": "ui-form",
+        "z": "1e0103913cca0c1d",
+        "name": "Form Tạo Session",
+        "group": "c94a71f0e2d348b1",
+        "label": "Tạo phiên học Pomodoro từ xa",
+        "order": 1,
+        "width": 6,
+        "height": 4,
+        "options": [
+            {
+                "label": "1. Tổng thời gian học (phút)",
+                "key": "total_min",
+                "type": "number",
+                "required": true,
+                "rows": null
+            },
+            {
+                "label": "2. Chu kỳ học mỗi hiệp (phút)",
+                "key": "study_min",
+                "type": "number",
+                "required": true,
+                "rows": null
+            },
+            {
+                "label": "3. Thời gian nghỉ (1 - 10 phút)",
+                "key": "break_min",
+                "type": "number",
+                "required": true,
+                "rows": null
+            }
+        ],
+        "formValue": {
+            "total_min": "",
+            "study_min": "",
+            "break_min": ""
+        },
+        "payload": "",
+        "submit": "Bắt đầu phiên học",
+        "cancel": "Nhập lại",
+        "resetOnSubmit": false,
+        "topic": "start_session",
+        "topicType": "str",
+        "splitLayout": false,
+        "className": "",
+        "passthru": false,
+        "dropdownOptions": [],
+        "x": 150,
+        "y": 1110,
+        "wires": [
+            [
+                "c101c0de00000005"
+            ]
+        ]
+    },
+    {
+        "id": "c101c0de00000005",
+        "type": "function",
+        "z": "1e0103913cca0c1d",
+        "name": "Kiểm tra & Gửi Lệnh Tạo Session",
+        "func": "const nowStr = new Date().toLocaleTimeString(\"vi-VN\");\nif (flow.get(\"is_fire_alarm\")) {\n    const err = \"🚨 Đang có cảnh báo cháy khẩn cấp! Không thể khởi tạo phiên học.\";\n    return [null, null, { payload: err }, { payload: `[${nowStr}] ${err}` }];\n}\n\nconst p = msg.payload || {};\nconst totalMin = Math.floor(Number(p.total_min));\nconst studyMin = Math.floor(Number(p.study_min));\nconst breakMin = Math.floor(Number(p.break_min));\n\nif (!Number.isFinite(totalMin) || totalMin <= 0 || !Number.isFinite(studyMin) || studyMin <= 0 || !Number.isFinite(breakMin) || breakMin <= 0) {\n    const err = \"⚠️ Lỗi nhập: Tổng thời gian, chu kỳ học và thời gian nghỉ đều phải lớn hơn 0 phút!\";\n    return [null, null, { payload: err }, { payload: `[${nowStr}] ${err}` }];\n}\n\n// Ràng buộc giống hệt bàn phím cứng ESP32: Thời gian nghỉ tối đa 10 phút\nif (breakMin > 10) {\n    const err = \"⚠️ Báo lỗi nhập: Thời gian nghỉ tối đa là 10 phút (1 - 10 phút)!\";\n    return [null, null, { payload: err }, { payload: `[${nowStr}] ${err}` }];\n}\n\nconst cmdPayload = {\n    cmd: \"start_session\",\n    total_min: totalMin,\n    study_min: studyMin,\n    break_min: breakMin\n};\n\nconst okMsg = `✅ Đã gửi lệnh bắt đầu phiên học: Tổng ${totalMin}p (Học ${studyMin}p / Nghỉ ${breakMin}p)`;\nreturn [\n    { topic: \"study_desk/command\", payload: cmdPayload },\n    { payload: okMsg },\n    null,\n    { payload: `[${nowStr}] 🚀 Tạo session từ xa: ${totalMin}p (${studyMin}p/${breakMin}p)` }\n];",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 440,
+        "y": 1110,
+        "wires": [
+            [
+                "c101c0de00000009"
+            ],
+            [
+                "d303c0de00000010"
+            ],
+            [
+                "d303c0de00000011"
+            ],
+            [
+                "a101c0de00000002"
+            ]
+        ]
+    },
+    {
+        "id": "c101c0de00000002",
+        "type": "ui-button",
+        "z": "1e0103913cca0c1d",
+        "group": "c94a71f0e2d348b1",
+        "name": "Tạm dừng / Tiếp tục",
+        "label": "Tạm dừng / Tiếp tục",
+        "order": 2,
+        "width": 3,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "Tạm dừng hoặc tiếp tục phiên học đang chạy (tương đương phím A)",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "play-pause",
+        "iconPosition": "left",
+        "payload": "toggle_pause",
+        "payloadType": "str",
+        "topic": "session_action",
+        "topicType": "str",
+        "buttonColor": "#f59e0b",
+        "textColor": "#ffffff",
+        "iconColor": "#ffffff",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 160,
+        "y": 1180,
+        "wires": [
+            [
+                "c101c0de00000006"
+            ]
+        ]
+    },
+    {
+        "id": "c101c0de00000003",
+        "type": "ui-button",
+        "z": "1e0103913cca0c1d",
+        "group": "c94a71f0e2d348b1",
+        "name": "Kết thúc sớm",
+        "label": "Kết thúc sớm",
+        "order": 3,
+        "width": 3,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "Kết thúc sớm phiên học hiện tại (tương đương phím B)",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "stop",
+        "iconPosition": "left",
+        "payload": "stop_session",
+        "payloadType": "str",
+        "topic": "session_action",
+        "topicType": "str",
+        "buttonColor": "#ef4444",
+        "textColor": "#ffffff",
+        "iconColor": "#ffffff",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 140,
+        "y": 1230,
+        "wires": [
+            [
+                "c101c0de00000006"
+            ]
+        ]
+    },
+    {
+        "id": "c101c0de00000006",
+        "type": "function",
+        "z": "1e0103913cca0c1d",
+        "name": "Lệnh Điều khiển Phiên học",
+        "func": "const nowStr = new Date().toLocaleTimeString(\"vi-VN\");\nif (flow.get(\"is_fire_alarm\")) {\n    const err = \"🚨 Đang có cảnh báo cháy! Khóa thao tác điều khiển phiên học.\";\n    return [null, { payload: err }, { payload: `[${nowStr}] ${err}` }];\n}\n\nconst action = String(msg.payload || \"\");\nconst labelMap = {\n    toggle_pause: \"⏯️ Đã gửi lệnh Tạm dừng / Tiếp tục phiên học\",\n    stop_session: \"⏹️ Đã gửi lệnh Kết thúc sớm phiên học\"\n};\nconst text = labelMap[action] || `Đã gửi lệnh: ${action}`;\n\nreturn [\n    { topic: \"study_desk/command\", payload: { cmd: action } },\n    { payload: text },\n    { payload: `[${nowStr}] ${text}` }\n];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 1200,
+        "wires": [
+            [
+                "c101c0de00000009"
+            ],
+            [
+                "d303c0de00000010"
+            ],
+            [
+                "a101c0de00000002"
+            ]
+        ]
+    },
+    {
+        "id": "c101c0de00000004",
+        "type": "ui-button-group",
+        "z": "1e0103913cca0c1d",
+        "name": "Điều khiển Đèn bàn học",
+        "group": "c94a71f0e2d348b1",
+        "order": 4,
+        "width": 6,
+        "height": 1,
+        "label": "Đèn bàn học",
+        "className": "",
+        "rounded": true,
+        "useThemeColors": false,
+        "passthru": false,
+        "options": [
+            {
+                "label": "Tắt đèn",
+                "icon": "lightbulb-off-outline",
+                "value": "off",
+                "valueType": "str",
+                "color": "#64748b"
+            },
+            {
+                "label": "Bật đèn",
+                "icon": "lightbulb-on",
+                "value": "on",
+                "valueType": "str",
+                "color": "#f59e0b"
+            },
+            {
+                "label": "Tự động (LDR)",
+                "icon": "brightness-auto",
+                "value": "auto",
+                "valueType": "str",
+                "color": "#0d74ce"
+            }
+        ],
+        "topic": "lamp_control",
+        "topicType": "str",
+        "x": 160,
+        "y": 1290,
+        "wires": [
+            [
+                "c101c0de00000007"
+            ]
+        ]
+    },
+    {
+        "id": "c101c0de00000007",
+        "type": "function",
+        "z": "1e0103913cca0c1d",
+        "name": "Lệnh Bật / Tắt Đèn",
+        "func": "const state = String(msg.payload || \"auto\");\nconst nowStr = new Date().toLocaleTimeString(\"vi-VN\");\n\nconst descMap = {\n    on: \"💡 Đã gửi lệnh: BẬT đèn bàn học\",\n    off: \"🌑 Đã gửi lệnh: TẮT đèn bàn học\",\n    auto: \"🔆 Đã chuyển đèn sang chế độ TỰ ĐỘNG (theo cảm biến LDR)\"\n};\nconst text = descMap[state] || `Đã gửi lệnh đèn: ${state}`;\n\nreturn [\n    { topic: \"study_desk/command\", payload: { cmd: \"set_lamp\", state: state } },\n    { payload: text },\n    { payload: `[${nowStr}] ${text}` }\n];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 1290,
+        "wires": [
+            [
+                "c101c0de00000009"
+            ],
+            [
+                "d303c0de00000010"
+            ],
+            [
+                "a101c0de00000002"
+            ]
+        ]
+    },
+    {
+        "id": "c101c0de00000012",
+        "type": "ui-form",
+        "z": "1e0103913cca0c1d",
+        "name": "Form Gửi Tin nhắn LCD",
+        "group": "c94a71f0e2d348b1",
+        "label": "Gửi lời nhắn cho con lên màn LCD 16x2",
+        "order": 5,
+        "width": 6,
+        "height": 2,
+        "options": [
+            {
+                "label": "Lời nhắn (tối đa 64 ký tự, tự bỏ dấu cho màn LCD)",
+                "key": "message",
+                "type": "text",
+                "required": true,
+                "rows": null
+            }
+        ],
+        "formValue": {
+            "message": ""
+        },
+        "payload": "",
+        "submit": "Gửi lên màn LCD",
+        "cancel": "Xóa",
+        "resetOnSubmit": true,
+        "topic": "lcd_message",
+        "topicType": "str",
+        "splitLayout": false,
+        "className": "",
+        "passthru": false,
+        "dropdownOptions": [],
+        "x": 160,
+        "y": 1360,
+        "wires": [
+            [
+                "c101c0de00000013"
+            ]
+        ]
+    },
+    {
+        "id": "c101c0de00000013",
+        "type": "function",
+        "z": "1e0103913cca0c1d",
+        "name": "Chuẩn hóa ASCII & Gửi LCD",
+        "func": "const nowStr = new Date().toLocaleTimeString(\"vi-VN\");\nif (flow.get(\"is_fire_alarm\")) {\n    const err = \"🚨 Đang có cảnh báo cháy! Màn hình LCD đang ưu tiên hiển thị báo động.\";\n    return [null, null, { payload: err }, { payload: `[${nowStr}] ${err}` }, null];\n}\n\nconst rawInput = String((msg.payload && msg.payload.message) || \"\").trim();\n\n// Chuyển tiếng Việt có dấu sang ASCII chuẩn cho màn hình LCD 16x2 (HD44780)\nconst cleanText = rawInput\n    .replace(/đ/g, \"d\")\n    .replace(/Đ/g, \"D\")\n    .normalize(\"NFD\")\n    .replace(/[\\u0300-\\u036f]/g, \"\")\n    .replace(/[“”]/g, \"\\\"\")\n    .replace(/[‘’]/g, \"'\")\n    .replace(/[–—]/g, \"-\")\n    .replace(/[^\\x20-\\x7E]/g, \"\")\n    .replace(/\\s+/g, \" \")\n    .trim();\n\nif (!cleanText) {\n    const err = \"⚠️ Lời nhắn trống hoặc chỉ chứa icon/ký tự đặc biệt màn LCD không hỗ trợ!\";\n    return [null, null, { payload: err }, { payload: `[${nowStr}] ${err}` }, null];\n}\n\nif (cleanText.length > 64) {\n    const err = `⚠️ Lời nhắn quá dài cho LCD 16x2 (tối đa 64 ký tự, hiện tại ${cleanText.length} ký tự)!`;\n    return [null, null, { payload: err }, { payload: `[${nowStr}] ${err}` }, null];\n}\n\n// Cắt dòng thông minh cho màn hình 16 cột x 2 dòng\nlet line1 = \"TIN NHAN TU NHA:\";\nlet line2 = \"\";\nlet scroll = false;\n\nif (cleanText.length <= 16) {\n    line2 = cleanText;\n} else if (cleanText.length <= 32) {\n    const splitIdx = cleanText.lastIndexOf(\" \", 16);\n    if (splitIdx > 0 && cleanText.slice(splitIdx + 1).length <= 16) {\n        line1 = cleanText.slice(0, splitIdx);\n        line2 = cleanText.slice(splitIdx + 1);\n    } else {\n        line1 = cleanText.slice(0, 16);\n        line2 = cleanText.slice(16, 32);\n    }\n} else {\n    line2 = cleanText.slice(0, 16);\n    scroll = true;\n}\n\nconst cmdPayload = {\n    cmd: \"lcd_message\",\n    text: cleanText,\n    line1: line1,\n    line2: line2,\n    scroll: scroll,\n    duration_sec: 10\n};\n\nconst preview = scroll\n    ? `[1] ${line1} | [2] ${cleanText} (cuộn chữ)`\n    : `[1] ${line1} | [2] ${line2}`;\n\nreturn [\n    { topic: \"study_desk/command\", payload: cmdPayload },\n    { payload: `📩 Đã gửi lên LCD: \"${rawInput}\"` },\n    null,\n    { payload: `[${nowStr}] 📩 Nhắn LCD: \"${rawInput}\"` },\n    { payload: preview }\n];",
+        "outputs": 5,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 1360,
+        "wires": [
+            [
+                "c101c0de00000009"
+            ],
+            [
+                "d303c0de00000010"
+            ],
+            [
+                "d303c0de00000011"
+            ],
+            [
+                "a101c0de00000002"
+            ],
+            [
+                "c101c0de00000014"
+            ]
+        ]
+    },
+    {
+        "id": "c101c0de00000014",
+        "type": "ui-text",
+        "z": "1e0103913cca0c1d",
+        "group": "c94a71f0e2d348b1",
+        "order": 6,
+        "width": 6,
+        "height": 1,
+        "name": "LCD 16x2 Preview",
+        "label": "Hiển thị LCD 16x2 gần nhất",
+        "format": "{{msg.payload}}",
+        "layout": "col-center",
+        "style": true,
+        "font": "Courier New, Courier, monospace",
+        "fontSize": "14",
+        "color": "#0f766e",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 740,
+        "y": 1380,
+        "wires": []
+    },
+    {
+        "id": "c101c0de00000009",
+        "type": "mqtt out",
+        "z": "1e0103913cca0c1d",
+        "name": "Publish Command Out",
+        "topic": "study_desk/command",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "83b065831855cf5e",
+        "x": 740,
+        "y": 1200,
         "wires": []
     }
 ]

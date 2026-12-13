@@ -1,894 +1,614 @@
 \section{Thông tin nhóm và tên sản phẩm}
+% Dán toàn bộ nội dung này vào sau bìa, trước \end{document}.
+% Tải thư mục images/ lên Overleaf hoặc đặt các ảnh cạnh tệp .tex chính.
+% Sơ đồ IoT: iot_architecture.png (cần graphicx). Nếu thiếu, dùng hình rút gọn bên dưới.
+% Ảnh mô hình: 3d_front_left.jpg, 3d_front_right.jpg, 3d_top.jpg,
+% 3d_rear.jpg, 3d_front_panel.jpg, 3d_housing.jpg.
+% Ảnh web tùy chọn: web_dashboard.png. Khi chưa có ảnh này, dùng sơ đồ minh họa.
+
+\noindent\textbf{Smart Study Station} (Pomodoro-Watcher)\\
+Thiết bị hỗ trợ và giám sát học tập theo phương pháp Pomodoro.
 
 \begin{table}[!htbp]
     \centering
-    \footnotesize
-    \caption{Thông tin nhóm thực hiện đồ án}
+    \caption{Nhóm 19, môn Vật lý cho Công nghệ thông tin}
     \label{tab:team}
-    \medskip
-
-    \setlength{\tabcolsep}{0.01\linewidth}
-    \begin{tabular}{|p{0.19\linewidth}|p{0.52\linewidth}|p{0.22\linewidth}|}
+    \smallskip
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}
         \hline
-        \centering \textbf{Mã số nhóm}
-            & \multicolumn{2}{l|}{[Điền mã số nhóm]} \\
+        \textbf{Họ và tên} & \textbf{Vai trò} & \textbf{MSSV} \\
         \hline
-        \centering \textbf{STT}
-            & \centering \textbf{Họ và tên thành viên}
-            & \centering \textbf{MSSV} \tabularnewline
+        Lê Thanh Hải & Nhóm trưởng & 23127360 \\
+        Ngô Quang Thắng & Thành viên & 23127473 \\
         \hline
-        \centering 1
-            & \raggedright [Họ và tên thành viên 1]
-            & \centering 23127360 \tabularnewline
-        \hline
-        \centering 2
-            & \raggedright [Họ và tên thành viên 2]
-            & \centering 23127473 \tabularnewline
-        \hline
-    \end{tabular}
+    \end{tabular*}
 \end{table}
 
-\noindent
-\textbf{Tên sản phẩm: Smart Study Station} -- Trạm Giám sát và Hỗ trợ
-Học tập Thông minh theo phương pháp Pomodoro
-(\textit{Pomodoro-Watcher}).
+\section{Chức năng của hệ thống}
 
+\subsection{Bài toán và cách sử dụng}
+Hiện tại, việc dành thời gian tập trung để học tập và làm việc đang ngày trở nên khó khăn vì công nghệ đang ngày phát triển. Các thông báo, mạng xã hội luôn khiến chúng ta khó khăn trở lại học những lần mở điện thoại để xem còn bao lâu đến giờ nghỉ. Ngoài ra, việc kiểm soát thời gian học kém hiệu quả cũng dẫn đến chất lượng đầu ra không được tối ưu.
 
-\section{Mô tả chức năng của toàn hệ thống}
+Vì thế, nhóm phát triển một thiết bị giám sát học tập ứng dụng phương pháp quản lý thời gian khoa học Pomodoro có tích hợp điều khiển từ xa qua website. Khiến cho việc sử dụng trở nên tiện lợi, mang tính tập trung, và các phụ huynh còn có thể quan sát và trợ giúp con mình từ xa.
 
-\subsection{Tổng quan kiến trúc phần cứng (INPUT / OUTPUT)}
+Sau buổi học, người dùng có thể xem lại thời lượng đã học, số lần rời bàn, các chỉ số độ sáng, tiếng ồn trên web. Điều này giúp người học có thể đánh giá chất lượng môi trường học của mình để từ đó cải thiện hợp lý.
 
-Hệ thống sử dụng vi điều khiển trung tâm \textbf{ESP32 DevKit V1}
-tích hợp Wi-Fi (tương đương và có năng lực xử lý cao hơn ESP8266),
-kết nối \textbf{7 thiết bị INPUT} và \textbf{3 thiết bị OUTPUT}
-để giám sát môi trường học tập, hỗ trợ quản lý thời gian theo chu kỳ
-Pomodoro và bảo vệ an toàn cháy nổ 24/7.
+\subsection{Thiết bị tại bàn học}
 
-Danh sách các thành phần phần cứng và sơ đồ đấu chân được tổng hợp
-trong Bảng~\ref{tab:hardware_io}.
+Nhóm lập trình ESP32 bằng Arduino trên PlatformIO với cấu hình
+DevKit V1~[\ref{pomo:esp32},~\ref{pomo:platformio}]. Mạch mô phỏng trên
+Wokwi dùng ESP32 DevKitC V4 có Wi-Fi~[\ref{pomo:wokwi}].
+Bảng~\ref{tab:hardware_io} mô tả chức năng của bảy thiết bị đầu vào
+và ba thiết bị đầu ra trong mô hình.
 
 \begin{table}[!htbp]
     \centering
-    \footnotesize
-    \caption{Danh sách thiết bị INPUT và OUTPUT trên ESP32 DevKit V1}
+    \caption{Thiết bị đầu vào và đầu ra của trạm học tập}
     \label{tab:hardware_io}
-    \medskip
-
-    \setlength{\tabcolsep}{0.01\linewidth}
-    \begin{tabular}{|p{0.13\linewidth}|p{0.20\linewidth}|p{0.20\linewidth}|p{0.38\linewidth}|}
+    \smallskip
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{0.015\linewidth}
+    \begin{tabular}{@{}p{0.32\linewidth}p{0.65\linewidth}@{}}
         \hline
-        \centering \textbf{Loại}
-            & \centering \textbf{Thiết bị}
-            & \centering \textbf{Chân ESP32}
-            & \centering \textbf{Chức năng trong hệ thống}
-            \tabularnewline
+        \textbf{Thiết bị đầu vào} & \textbf{Chức năng} \\
         \hline
-
-        \centering INPUT
-            & \raggedright Cảm biến siêu âm HC-SR04
-            & \raggedright GPIO 5 (TRIG), GPIO 35 (ECHO)
-            & \raggedright Phát hiện người ngồi học ($< 50$~cm)
-              và đếm số lần rời bàn ($\ge 3$~s).
-            \tabularnewline
+        Cảm biến siêu âm HC-SR04 & Đo khoảng cách để nhận biết người ngồi và đếm số lần rời bàn. \\
+        Quang trở LDR & Đo ánh sáng tại bàn để điều khiển đèn tự động. \\
+        Biến trở Dimmer & Cho phép người học điều chỉnh độ sáng của đèn. \\
+        Biến trở Noise Sim & Mô phỏng mức ồn để kiểm thử chức năng cảnh báo. \\
+        Cảm biến khí MQ-2 & Cung cấp tín hiệu khí hoặc khói để kích hoạt báo động. \\
+        Cảm biến DHT22 & Đo nhiệt độ và độ ẩm tương đối tại bàn học. \\
+        Bàn phím $4\times4$ & Nhập thời lượng, điều khiển phiên và chọn thông tin trên LCD. \\
         \hline
-
-        \centering INPUT
-            & \raggedright Quang trở (LDR)
-            & \raggedright GPIO 34 (ADC)
-            & \raggedright Đo ánh sáng môi trường, tự động bật đèn
-              khi trời tối ($> 2000$~ADC).
-            \tabularnewline
+        \textbf{Thiết bị đầu ra} & \textbf{Chức năng} \\
         \hline
-
-        \centering INPUT
-            & \raggedright Biến trở Dimmer
-            & \raggedright GPIO 32 (ADC)
-            & \raggedright Điều chỉnh độ sáng đèn bàn học tuyến tính
-              theo mức PWM (0--255).
-            \tabularnewline
-        \hline
-
-        \centering INPUT
-            & \raggedright Cảm biến tiếng ồn (Noise)
-            & \raggedright GPIO 36 / VP (ADC)
-            & \raggedright Đo độ ồn phòng học, phát hiện vi phạm
-              khi độ ồn $> 2500$~ADC liên tục $\ge 5$~s.
-            \tabularnewline
-        \hline
-
-        \centering INPUT
-            & \raggedright Cảm biến khí Gas/Khói MQ-2
-            & \raggedright GPIO 39 / VN (ADC)
-            & \raggedright Giám sát rò rỉ gas/khói 24/7,
-              lọc trung bình 8 mẫu, báo cháy khi $\ge 3200$~ADC.
-            \tabularnewline
-        \hline
-
-        \centering INPUT
-            & \raggedright Cảm biến DHT22
-            & \raggedright GPIO 23 (SDA)
-            & \raggedright Đo nhiệt độ ($^{\circ}$C) và độ ẩm
-              (\%) định kỳ mỗi $\approx 2{,}1$~s.
-            \tabularnewline
-        \hline
-
-        \centering INPUT
-            & \raggedright Bàn phím ma trận $4 \times 4$
-            & \raggedright Hàng: 13, 18, 14, 27
-              \newline Cột: 26, 25, 33, 19
-            & \raggedright Nhập tổng thời gian, chu kỳ học/nghỉ
-              ($\le 10$~phút), điều khiển phiên bằng các phím
-              \texttt{A}, \texttt{B}, \texttt{C}, \texttt{D},
-              \texttt{*}, \texttt{\#}.
-            \tabularnewline
-        \hline
-
-        \centering OUTPUT
-            & \raggedright Đèn LED bàn học (+220~$\Omega$)
-            & \raggedright GPIO 2 (PWM)
-            & \raggedright Chiếu sáng bàn học qua
-              \texttt{analogWrite()}, hỗ trợ các chế độ
-              \texttt{auto}, \texttt{on}, \texttt{off}.
-            \tabularnewline
-        \hline
-
-        \centering OUTPUT
-            & \raggedright Màn hình LCD $16 \times 2$
-              (I2C \texttt{0x27})
-            & \raggedright GPIO 21 (SDA), GPIO 22 (SCL)
-            & \raggedright Hiển thị lời chào, đồng hồ Pomodoro,
-              chỉ số môi trường, tin nhắn từ Web và cảnh báo cháy.
-            \tabularnewline
-        \hline
-
-        \centering OUTPUT
-            & \raggedright Còi Buzzer
-            & \raggedright GPIO 4
-            & \raggedright Phát âm bíp báo thao tác hoặc đổi pha
-              (2000~Hz) và hú còi báo cháy ngắt quãng (3000~Hz).
-            \tabularnewline
+        LED trắng & Mô phỏng đèn bàn với độ sáng điều chỉnh bằng PWM. \\
+        Màn hình LCD $16\times2$ & Hiển thị đồng hồ, số đo, lời nhắn và cảnh báo. \\
+        Còi & Báo thao tác, chuyển pha học và nghỉ hoặc phát báo động. \\
         \hline
     \end{tabular}
 \end{table}
 
+\ifdim\pagetotal>0.76\textheight\clearpage\fi
+\subsection{Từ lúc ngồi vào bàn đến khi kết thúc phiên}
 
-\subsection{Các nhóm chức năng chính}
+Ở trạng thái chờ, ESP32 tắt đèn nền LCD. Khi HC-SR04 đo được khoảng
+cách dưới 50~cm, màn hình sáng và mời người dùng nhấn \texttt{\#}.
+Người học nhập lần lượt tổng số phút cần học, số phút học mỗi lượt
+và số phút nghỉ giữa hai lượt. Nhấn \texttt{\#} để xác nhận từng số,
+nhấn \texttt{*} để xóa một chữ số hoặc quay lại nếu ô đang trống.
+Cả ba giá trị phải dương. Nếu nhập quá 10~phút nghỉ, thiết bị báo lỗi
+và yêu cầu nhập lại thời gian nghỉ.
 
-\begin{enumerate}
-    \item \textbf{Quản lý thời gian học tập Pomodoro theo máy trạng thái
-        (FSM 7 trạng thái)}
-
-    \begin{itemize}
-        \item Khi hệ thống ở trạng thái nghỉ (\texttt{IDLE}) và cảm biến
-            siêu âm phát hiện người ngồi ($< 50$~cm), LCD tự động bật
-            đèn nền và hiển thị lời chào
-            \texttt{CHAO MUNG DA DEN / BAM \# DE BAT DAU}.
-
-        \item Người dùng nhấn \texttt{\#} để nhập lần lượt
-            \textit{Tổng thời gian học}, \textit{Chu kỳ học mỗi hiệp}
-            và \textit{Thời gian nghỉ} (giới hạn tối đa 10~phút).
-            Phím \texttt{*} dùng để xóa số hoặc quay lại bước trước.
-
-        \item Trong lúc chạy phiên học, ESP32 tự động luân phiên
-            pha học (\texttt{DANG HOC}) và pha nghỉ (\texttt{NGHI}),
-            đồng thời hỗ trợ các phím chức năng:
-            \texttt{A} (tạm dừng/tiếp tục),
-            \texttt{B} (kết thúc sớm),
-            \texttt{C} (xem độ ồn trong 4~s),
-            \texttt{D} (xem nhiệt độ và độ ẩm trong 4~s).
-    \end{itemize}
-
-    \item \textbf{Chiếu sáng bàn học thông minh và điều khiển đa nguồn}
-
-    \begin{itemize}
-        \item Hệ thống hỗ trợ 3 chế độ đèn gồm \texttt{auto},
-            \texttt{on} và \texttt{off}. Ở chế độ \texttt{auto},
-            đèn tự động bật khi người dùng đang trong phiên học
-            hoặc tạm dừng và ánh sáng môi trường tối
-            ($\mathrm{LDR} > 2000$). Độ sáng được điều chỉnh
-            bằng biến trở Dimmer.
-
-        \item Người dùng có thể bật hoặc tắt đèn từ xa thông qua
-            giao diện Web. Chế độ \texttt{on} cho phép bật đèn
-            ngay cả ngoài phiên học với mức sáng mặc định
-            $\mathrm{PWM} = 200$ nếu núm xoay Dimmer đang để
-            ở mức quá thấp ($< 25$).
-    \end{itemize}
-
-    \item \textbf{Giám sát mức độ tập trung và môi trường học tập}
-
-    \begin{itemize}
-        \item Trong pha \texttt{DANG HOC}, nếu người dùng vắng mặt
-            liên tục $\ge 3$~s hoặc độ ồn vượt ngưỡng ($> 2500$)
-            liên tục $\ge 5$~s, hệ thống tăng bộ đếm vi phạm
-            tương ứng và gửi sự kiện tức thời lên Web.
-
-        \item Nhiệt độ, độ ẩm, độ ồn, khí gas, trạng thái hiện diện
-            và ánh sáng được cập nhật mỗi 3~s lên Dashboard
-            và lưu định kỳ mỗi 15~s lên Cloud.
-    \end{itemize}
-
-    \item \textbf{An toàn cháy nổ 24/7 với mức ưu tiên cao nhất}
-
-    \begin{itemize}
-        \item Cảm biến MQ-2 hoạt động liên tục ngay cả khi hệ thống
-            đang ở trạng thái \texttt{IDLE}. Hệ thống áp dụng
-            bộ lọc trung bình 8 mẫu, thời gian chống kích hoạt giả
-            $1{,}5$~s và cơ chế trễ \textit{Hysteresis}.
-            Báo động được kích hoạt khi $\mathrm{gas} \ge 3200$
-            và chỉ tự tắt khi $\mathrm{gas} < 2600$.
-
-        \item Khi kích hoạt báo cháy, còi Buzzer hú ngắt quãng,
-            màn hình LCD chuyển sang cảnh báo
-            \texttt{!!! CANH BAO !!!}. Bàn phím vật lý cùng các
-            lệnh điều khiển phiên học và LCD từ xa bị khóa.
-            Hệ thống đồng thời gửi thông báo khẩn cấp qua MQTT
-            và \texttt{ntfy.sh}.
-    \end{itemize}
-
-    \item \textbf{Tương tác hai chiều từ xa, lưu trữ Cloud và thông báo}
-
-    \begin{itemize}
-        \item Giao diện Web Node-RED cho phép khởi tạo phiên học
-            từ xa, tạm dừng, kết thúc sớm, bật/tắt đèn và gửi
-            lời nhắn lên LCD $16 \times 2$. Hệ thống tự động
-            bỏ dấu tiếng Việt, ngắt dòng hoặc cuộn ngang đối với
-            tin nhắn dài hơn 32~ký tự trong 10~s. Người dùng có thể
-            tắt tin nhắn sớm bằng một phím bất kỳ trên bàn phím.
-
-        \item Khi kết thúc chu kỳ, hoàn tất hoặc kết thúc sớm
-            buổi học, hệ thống gửi Push Notification qua
-            \texttt{ntfy.sh}, lưu lịch sử buổi học kèm đánh giá
-            mức độ tập trung lên Firebase Realtime Database
-            và gửi email tổng kết HTML qua Gmail SMTP.
-    \end{itemize}
-\end{enumerate}
-
-
-\subsection{Đối chiếu với quy định đồ án cuối kỳ}
-
-Bảng~\ref{tab:req_check} trình bày mức độ đáp ứng của hệ thống
-đối với các yêu cầu bắt buộc trong quy định đồ án cuối kỳ.
-
-\begin{table}[!htbp]
-    \centering
-    \footnotesize
-    \caption{Đối chiếu các yêu cầu bắt buộc của đồ án cuối kỳ}
-    \label{tab:req_check}
-    \medskip
-
-    \setlength{\tabcolsep}{0.01\linewidth}
-    \begin{tabular}{|p{0.27\linewidth}|p{0.16\linewidth}|p{0.50\linewidth}|}
-        \hline
-        \centering \textbf{Yêu cầu của đồ án}
-            & \centering \textbf{Đáp ứng}
-            & \centering \textbf{Cách hiện thực trong sản phẩm}
-            \tabularnewline
-        \hline
-
-        \raggedright Sử dụng board ESP8266 hoặc tương đương
-            có kết nối Internet
-            & \centering Đạt
-            & \raggedright Sử dụng board \textbf{ESP32 DevKit V1}
-              kết nối Wi-Fi, giao tiếp MQTT over TLS (cổng 8883)
-              và HTTPS REST API.
-            \tabularnewline
-        \hline
-
-        \raggedright Tối thiểu 1 thiết bị INPUT và 1 thiết bị OUTPUT
-            & \centering Vượt chuẩn
-            & \raggedright Tích hợp \textbf{7 thiết bị INPUT}
-              (HC-SR04, LDR, Dimmer, Noise, MQ-2, DHT22,
-              Keypad $4 \times 4$) và \textbf{3 thiết bị OUTPUT}
-              (đèn LED PWM, LCD $16 \times 2$ I2C, còi Buzzer).
-            \tabularnewline
-        \hline
-
-        \raggedright Xem thông tin thiết bị INPUT trên Website
-            qua Internet
-            & \centering Đạt
-            & \raggedright Node-RED Dashboard 2.0 hiển thị
-              thời gian thực 4 đồng hồ đo (Gauge), 2 biểu đồ
-              đường (Chart), trạng thái hiện diện, ánh sáng,
-              phiên học và vi phạm.
-            \tabularnewline
-        \hline
-
-        \raggedright Điều khiển thiết bị OUTPUT từ Website
-            qua Internet
-            & \centering Đạt
-            & \raggedright Điều khiển 4 nhóm lệnh gồm điều khiển
-              đèn bàn học, tạo phiên Pomodoro (LCD và còi),
-              tạm dừng hoặc kết thúc sớm và gửi lời nhắn
-              hiển thị trên LCD $16 \times 2$.
-            \tabularnewline
-        \hline
-
-        \raggedright Lưu trữ dữ liệu cảm biến hoặc lịch sử
-            hoạt động lên Cloud
-            & \centering Đạt
-            & \raggedright ESP32 gửi dữ liệu và lịch sử cảm biến
-              lên \textbf{Firebase Realtime Database} mỗi 15~s.
-              Node-RED đồng bộ và tải lại lịch sử các buổi học
-              từ Firebase.
-            \tabularnewline
-        \hline
-
-        \raggedright Thông báo về điện thoại hoặc email
-            trong tình huống khẩn cấp
-            & \centering Đạt
-            & \raggedright Gửi Push Notification mức
-              \texttt{urgent} qua \textbf{ntfy.sh} khi báo cháy
-              MQ-2, mức \texttt{high} khi đổi chu kỳ hoặc kết thúc
-              phiên và gửi email HTML tổng kết qua
-              \textbf{Gmail SMTP}.
-            \tabularnewline
-        \hline
-    \end{tabular}
-\end{table}
-
-
-\section{Sơ đồ truyền và nhận dữ liệu trong hệ thống IoT}
-
-Hệ thống hoạt động theo mô hình nguồn dữ liệu duy nhất
-(\textit{Single Source of Truth}). ESP32 quản lý trạng thái thực tế
-của thiết bị tại bàn học và đồng bộ hai chiều với Web thông qua
-MQTT Broker (EMQX Cloud có mã hóa TLS, cổng 8883), đồng thời phối hợp
-với Firebase Realtime Database và các dịch vụ thông báo.
-
-Kiến trúc truyền nhận dữ liệu được minh họa trong
-Hình~\ref{fig:iot_dataflow}.
+\textbf{Cách tính thời gian.}
+ESP32 giữ hai bộ đếm. Bộ đếm của lượt hiện tại về 0 khi chuyển pha.
+Bộ đếm tích lũy chỉ tăng trong lúc học. Chẳng hạn, LCD hiển thị
+\texttt{18:24/25:00} khi người dùng đã học 18~phút 24~giây trong lượt
+25~phút. Với cấu hình mặc định trên web, trình tự diễn ra như sau.
 
 \begin{figure}[!htbp]
     \centering
-    \footnotesize
-    \setlength{\tabcolsep}{1pt}
-    \setlength{\fboxsep}{3pt}
+    \small
+    \setlength{\fboxsep}{0.01\linewidth}
+    \fbox{\parbox{0.27\linewidth}{\centering\textbf{Học lần 1}\\25 phút}}
+    $\longrightarrow$
+    \fbox{\parbox{0.17\linewidth}{\centering\textbf{Nghỉ}\\5 phút}}
+    $\longrightarrow$
+    \fbox{\parbox{0.27\linewidth}{\centering\textbf{Học lần 2}\\25 phút}}
+    \caption{Phiên 50 phút học kéo dài 55 phút theo bộ đếm nếu không tạm dừng.}
+    \label{fig:timeline}
+\end{figure}
 
-    \begin{tabular}{ccccc}
-        \fbox{
-            \parbox[c][21mm][c]{0.24\linewidth}{
-                \centering
-                \textbf{Thiết bị ngoại vi}\\
-                7 INPUT / 3 OUTPUT\\
-                GPIO, ADC, I2C, PWM
-            }
-        }
-        & & & &
-        \fbox{
-            \parbox[c][21mm][c]{0.24\linewidth}{
-                \centering
-                \textbf{Web Dashboard 2.0}\\
-                Trình duyệt người dùng\\
-                \texttt{/dashboard/page1}
-            }
-        }
-        \\[3pt]
+Khi đủ tổng thời gian học, thiết bị phát ba tiếng bíp và kết thúc ngay, kể cả khi chu kỳ học cuối ngắn hơn dự kiến (nếu đặt mục tiêu 30~phút tổng thời gian với cùng cấu hình học 25p và nghỉ 5p, lượt học thứ hai chỉ kéo dài 5~phút).
 
-        $\updownarrow$ & & & & $\updownarrow$
-        \\[3pt]
+\textbf{Các phím trong phiên.}
+Phím \texttt{A} tạm dừng hoặc tiếp tục chu kỳ học hiện tại. Phím \texttt{B}
+kết thúc sớm và lưu số phút đã học, làm tròn lên từ số giây tích lũy.
+Phím \texttt{C} cho xem mức ồn, phím \texttt{D} cho xem nhiệt độ và độ ẩm.
+Nhấn lại cùng phím hoặc đợi 4~giây để trở về đồng hồ.
 
-        \fbox{
-            \parbox[c][21mm][c]{0.24\linewidth}{
-                \centering
-                \textbf{ESP32 DevKit V1}\\
-                Firmware FSM\\
-                Đọc và điều khiển thiết bị
-            }
-        }
-        & $\longleftrightarrow$ &
-        \fbox{
-            \parbox[c][21mm][c]{0.24\linewidth}{
-                \centering
-                \textbf{EMQX Cloud Broker}\\
-                MQTT TLS, cổng 8883\\
-                \texttt{emqxsl.com}
-            }
-        }
-        & $\longleftrightarrow$ &
-        \fbox{
-            \parbox[c][21mm][c]{0.24\linewidth}{
-                \centering
-                \textbf{Node-RED Server}\\
-                Xử lý dữ liệu, đánh giá tập trung và lập lịch
-            }
-        }
-        \\[3pt]
+\subsection{Ghi nhận gián đoạn và điều chỉnh đèn}
 
-        & $\searrow$ & & $\swarrow\!\nearrow$ & $\downarrow$
-        \\[3pt]
+Trong pha học, ESP32 ghi một lần rời bàn nếu khoảng cách từ 50~cm
+trở lên trong ít nhất 3~giây. Tín hiệu ồn trên 2500 liên tục ít nhất
+5~giây tạo một cảnh báo. Mỗi đợt chỉ làm tăng bộ đếm tương ứng một lần.
+Ví dụ, vắng mặt liên tục 12~giây vẫn chỉ tính một lần. Hệ thống cần
+ghi nhận người học quay lại trước khi đếm lần rời bàn tiếp theo.
 
-        & &
-        \fbox{
-            \parbox[c][21mm][c]{0.24\linewidth}{
-                \centering
-                \textbf{Firebase RTDB}\\
-                Cơ sở dữ liệu đám mây\\
-                HTTPS REST API
-            }
-        }
-        & &
-        \fbox{
-            \parbox[c][21mm][c]{0.24\linewidth}{
-                \centering
-                \textbf{ntfy.sh \& Gmail SMTP}\\
-                Thông báo điện thoại và email HTML
-            }
-        }
-    \end{tabular}
+Ở chế độ tự động, nếu môi trường học tối hơn một ngưỡng nhất định thì một chiếc đèn LED hỗ trợ sẽ tự bật sáng giúp người học có điều kiện ánh sáng tốt hơn. Điều này áp dụng cả lúc nghỉ giờ nghỉ. Có một biến trở dùng để người dùng xoay núm chuyển độ sáng của đèn. Người dùng cũng có thể bật hoặc tắt
+đèn từ web ngoài phiên học. 
 
-    \caption{Sơ đồ truyền và nhận dữ liệu giữa các đối tượng trong hệ thống IoT}
+\subsection{Cảnh báo khí và khói}
+
+Ngay cả khi chưa mở phiên, ESP32 vẫn lấy trung bình 8 lần đọc MQ-2.
+Nếu giá trị này duy trì từ 3200 trở lên ít nhất $1{,}5$~giây, còi kêu
+ngắt quãng, LCD hiện cảnh báo và ESP32 phát sự kiện qua MQTT nếu có kết nối.
+Báo động chỉ tắt khi giá trị xuống dưới 2600. Hai ngưỡng giúp tránh
+bật tắt liên tục khi tín hiệu dao động.
+
+\ifdim\pagetotal>0.76\textheight\clearpage\fi
+\section{Sơ đồ truyền và nhận dữ liệu trong hệ thống IoT}
+
+ESP32 quản lý phiên học và điều khiển thiết bị tại bàn. Node-RED nhận
+dữ liệu để cập nhật trang web, chuyển lệnh về ESP32 và gửi thông báo.
+Hai bên trao đổi bản tin JSON qua máy chủ MQTT của EMQX Cloud, dùng
+TLS trên cổng 8883~[\ref{pomo:emqx}]. Cả hai đều có thể ghi trực tiếp vào Firebase.
+
+% Tìm ảnh trong thư mục images/ hoặc ngay cạnh tệp .tex trên Overleaf.
+\def\pomoFindImage#1#2{%
+    \let#1\empty
+    \IfFileExists{images/#2}{\def#1{images/#2}}{%
+        \IfFileExists{#2}{\def#1{#2}}{}}%
+    \ifdefined\includegraphics\else
+        \ifdefined\XeTeXpicfile\else\let#1\empty\fi
+    \fi}
+
+\begin{figure}[!htbp]
+    \centering
+    \pomoFindImage\pomoDiagram{iot_architecture.png}
+    \ifdefined\includegraphics\else\let\pomoDiagram\empty\fi
+    \ifx\pomoDiagram\empty
+        \footnotesize
+        \ifdim\linewidth<420pt\scriptsize\fi
+        \setlength{\unitlength}{0.0065\linewidth}
+        \thinlines
+        \begin{picture}(152,82)
+            % Các khối cùng cột có chung trục giữa.
+            \put(0,69){\framebox(40,12){\textbf{Cảm biến, bàn phím}}}
+            \put(112,69){\framebox(40,12){\textbf{Trình duyệt web}}}
+            \put(4,41){\framebox(32,12){\textbf{ESP32}}}
+            \put(60,41){\framebox(32,12){\textbf{EMQX Cloud}}}
+            \put(116,41){\framebox(32,12){\textbf{Node-RED}}}
+            \put(0,1){\framebox(40,12){\textbf{LED, LCD, còi}}}
+            \put(50,1){\framebox(52,12){\textbf{Firebase Realtime Database}}}
+            \put(112,1){\framebox(40,12){\textbf{ntfy.sh, Gmail}}}
+            % Thiết bị đầu vào và trình duyệt.
+            \put(20,69){\vector(0,-1){16}}
+            \put(22,61){\makebox(0,0)[l]{Số đo, phím}}
+            \put(124,53){\vector(0,1){16}}
+            \put(122,61){\makebox(0,0)[r]{Trạng thái, lịch sử}}
+            \put(140,69){\vector(0,-1){16}}
+            \put(142,61){\makebox(0,0)[l]{Lệnh}}
+            % Hai chặng MQTT có cùng chiều dữ liệu và chiều lệnh.
+            \multiput(36,49)(56,0){2}{\vector(1,0){24}}
+            \multiput(48,52.5)(56,0){2}{\makebox(0,0){Dữ liệu}}
+            \multiput(60,45)(56,0){2}{\vector(-1,0){24}}
+            \multiput(48,41.5)(56,0){2}{\makebox(0,0){Lệnh}}
+            % Đầu ra tại bàn và thông báo từ Node-RED.
+            \put(12,41){\vector(0,-1){28}}
+            \put(14,24){\makebox(0,0)[l]{PWM, chữ, âm}}
+            \put(140,41){\vector(0,-1){28}}
+            \put(138,25){\makebox(0,0)[r]{Cảnh báo,}}
+            \put(138,20){\makebox(0,0)[r]{tổng kết}}
+            % ESP32 ghi số đo, Node-RED ghi và đọc lịch sử phiên.
+            \put(28,41){\line(0,-1){7}}
+            \put(28,34){\line(1,0){36}}
+            \put(64,34){\vector(0,-1){21}}
+            \put(62,24){\makebox(0,0)[r]{Nhật ký đo}}
+            \put(122,41){\line(0,-1){7}}
+            \put(122,34){\line(-1,0){36}}
+            \put(86,34){\vector(0,-1){21}}
+            \put(91,13){\line(0,1){16}}
+            \put(91,29){\line(1,0){36}}
+            \put(127,29){\vector(0,1){12}}
+            \put(93,24){\makebox(0,0)[l]{Lịch sử phiên}}
+        \end{picture}
+    \else
+        \includegraphics[width=\linewidth]{\pomoDiagram}
+    \fi
+    \caption{Đường đi của số đo, sự kiện và lệnh điều khiển.}
     \label{fig:iot_dataflow}
 \end{figure}
 
+\subsection{Trao đổi qua MQTT}
 
-\subsection{Chi tiết các luồng dữ liệu}
-
-ESP32 gửi dữ liệu lên 5 chủ đề MQTT mà Node-RED đăng ký nhận,
-bao gồm \texttt{telemetry}, \texttt{event}, \texttt{notify},
-\texttt{alarm} và \texttt{email}.
-
-Theo chiều ngược lại, Node-RED gửi lệnh điều khiển đến ESP32
-thông qua chủ đề \texttt{study\_desk/command}.
-
-Bảng~\ref{tab:data_flows} trình bày chi tiết dữ liệu gửi và nhận
-trên từng liên kết truyền thông trong hệ thống.
+Các chủ đề trong Bảng~\ref{tab:data_flows} đều có tiền tố
+\texttt{study\_desk/}. ESP32 gửi năm loại bản tin đầu và đăng ký nhận
+lệnh trên chủ đề cuối. Tên \texttt{email} chỉ bản tin tổng kết phiên.
+Node-RED dùng cùng bản tin này để cập nhật lịch sử và gửi thông báo.
 
 \begin{table}[!htbp]
     \centering
-    \footnotesize
-    \caption{Chi tiết gói tin truyền và nhận giữa các đối tượng}
+    \caption{Chủ đề MQTT và nội dung trao đổi}
     \label{tab:data_flows}
-    \medskip
-
+    \smallskip
+    \small
+    \renewcommand{\arraystretch}{1.16}
     \setlength{\tabcolsep}{0.01\linewidth}
-    \begin{tabular}{|p{0.14\linewidth}|p{0.16\linewidth}|p{0.22\linewidth}|p{0.39\linewidth}|}
+    \begin{tabular}{@{}l p{0.82\linewidth}@{}}
         \hline
-        \centering \textbf{Bên gửi}
-            & \centering \textbf{Bên nhận}
-            & \centering \textbf{Kênh truyền}
-            & \centering \textbf{Nội dung dữ liệu truyền và nhận}
-            \tabularnewline
+        \textbf{Chủ đề} & \textbf{Nội dung} \\
         \hline
-
-        \raggedright Cảm biến \& Keypad
-            & \raggedright ESP32
-            & \raggedright GPIO / ADC / I2C
-            & \raggedright Khoảng cách, ánh sáng, dimmer,
-              độ ồn, gas, nhiệt độ, độ ẩm và phím bấm.
-            \tabularnewline
-        \hline
-
-        \raggedright ESP32
-            & \raggedright LED, LCD, Buzzer
-            & \raggedright PWM / I2C / Tone
-            & \raggedright Độ sáng LED, nội dung hiển thị
-              LCD và tần số còi.
-            \tabularnewline
-        \hline
-
-        \raggedright ESP32
-            & \raggedright Node-RED
-            & \raggedright \texttt{study\_desk/}
-              \newline\texttt{telemetry}
-              \newline (mỗi 3~s)
-            & \raggedright JSON 14 trường:
-              \texttt{state} (0--6),
-              \texttt{is\_break},
-              \texttt{cycle\_sec},
-              \texttt{target\_min},
-              \texttt{dist},
-              \texttt{ldr},
-              \texttt{noise},
-              \texttt{gas},
-              \texttt{temp},
-              \texttt{hum},
-              \texttt{lamp},
-              \texttt{lamp\_mode},
-              \texttt{leaves},
-              \texttt{noise\_alerts}.
-            \tabularnewline
-        \hline
-
-        \raggedright ESP32
-            & \raggedright Node-RED
-            & \raggedright \texttt{study\_desk/}
-              \newline\texttt{event}
-            & \raggedright Sự kiện mất tập trung:
-              \texttt{leave\_desk} (kèm \texttt{count})
-              và \texttt{noise\_alert}
-              (kèm \texttt{count}, \texttt{level}).
-            \tabularnewline
-        \hline
-
-        \raggedright ESP32
-            & \raggedright Node-RED
-            & \raggedright \texttt{study\_desk/}
-              \newline\texttt{notify}
-            & \raggedright Thông báo chuyển pha học/nghỉ
-              hoặc từ chối tạo phiên trùng.
-            \tabularnewline
-        \hline
-
-        \raggedright ESP32
-            & \raggedright Node-RED
-            & \raggedright \texttt{study\_desk/}
-              \newline\texttt{alarm}
-            & \raggedright Cảnh báo cháy khẩn cấp:
-              \texttt{fire\_detected}, giá trị
-              \texttt{gas}, \texttt{temp}
-              và thông điệp cảnh báo.
-            \tabularnewline
-        \hline
-
-        \raggedright ESP32
-            & \raggedright Node-RED
-            & \raggedright \texttt{study\_desk/}
-              \newline\texttt{email}
-            & \raggedright Tổng kết phiên học:
-              \texttt{session\_complete},
-              \texttt{early\_exit},
-              \texttt{study\_min},
-              \texttt{leaves},
-              \texttt{noise\_alerts}.
-            \tabularnewline
-        \hline
-
-        \raggedright Node-RED
-            & \raggedright ESP32
-            & \raggedright \texttt{study\_desk/}
-              \newline\texttt{command}
-            & \raggedright JSON lệnh điều khiển:
-              \texttt{start\_session},
-              \texttt{toggle\_pause},
-              \texttt{stop\_session},
-              \texttt{set\_lamp}
-              (\texttt{on}/\texttt{off}/\texttt{auto}),
-              \texttt{lcd\_message}.
-            \tabularnewline
-        \hline
-
-        \raggedright ESP32
-            & \raggedright Firebase RTDB
-            & \raggedright HTTPS \texttt{PUT} /
-              \texttt{POST} (mỗi 15~s)
-            & \raggedright Cập nhật bản ghi mới nhất tại
-              \texttt{/latest\_telemetry.\allowbreak{}json}
-              và thêm log cảm biến vào
-              \texttt{/sensor\_logs.json}.
-            \tabularnewline
-        \hline
-
-        \raggedright Node-RED
-            & \raggedright Firebase RTDB
-            & \raggedright HTTPS \texttt{POST} /
-              \texttt{GET}
-              \newline\texttt{web\_history.\allowbreak{}json}
-            & \raggedright Lưu bản ghi tổng kết
-              (\texttt{thoi\_gian},
-              \texttt{tong\_phut},
-              \texttt{roi\_ban},
-              \texttt{vi\_pham\_on},
-              \texttt{danh\_gia},
-              \texttt{ts}), tải tối đa 50 bản ghi
-              khi khởi động.
-            \tabularnewline
-        \hline
-
-        \raggedright Node-RED
-            & \raggedright Dashboard
-            & \raggedright HTTP / WebSocket
-            & \raggedright Cập nhật giao diện theo thời gian
-              thực và nhận lệnh từ trình duyệt.
-            \tabularnewline
-        \hline
-
-        \raggedright Node-RED
-            & \raggedright Điện thoại \& Email
-            & \raggedright \texttt{ntfy.sh} (HTTPS) /
-              Gmail SMTP SSL (465)
-            & \raggedright Gửi thông báo khẩn cấp, thông báo
-              đổi chu kỳ và email HTML tổng kết buổi học.
-            \tabularnewline
+        \texttt{telemetry} & Trạng thái, pha, số giây đã qua, mục tiêu của lượt, khoảng cách,
+        ánh sáng, mức ồn, khí, nhiệt độ, độ ẩm, mức PWM, chế độ đèn và hai bộ đếm. \\
+        \texttt{event} & Sự kiện rời bàn (\texttt{leave\_desk}) hoặc ồn (\texttt{noise\_alert}),
+        kèm số lần và mức tín hiệu nếu là cảnh báo ồn. \\
+        \texttt{notify} & Lời nhắc đổi pha hoặc thông báo từ chối tạo phiên trùng. \\
+        \texttt{alarm} & Sự kiện \texttt{fire\_detected}, giá trị MQ-2, nhiệt độ và lời cảnh báo. \\
+        \texttt{email} & Số phút học, cờ kết thúc sớm, số lần rời bàn và số đợt ồn. \\
+        \texttt{command} & Tạo phiên, tạm dừng hoặc tiếp tục, kết thúc sớm, chọn chế độ đèn
+        hoặc gửi lời nhắn lên LCD. \\
         \hline
     \end{tabular}
 \end{table}
 
+\medskip\noindent\textbf{Chu kỳ lấy mẫu và lưu trữ.}\par\nobreak
 
+ESP32 đọc các cảm biến theo chu kỳ khoảng 300~ms, riêng DHT22 khoảng
+$2{,}1$~giây. Sau mỗi 10 lượt lấy mẫu, ESP32 gửi \texttt{telemetry}
+(khoảng 3~giây). Khoảng 15~giây một lần, ESP32 dùng HTTPS để cập nhật
+\texttt{latest\_telemetry} bằng \texttt{PUT} và thêm một mẫu vào
+\texttt{sensor\_logs} bằng \texttt{POST}. Node-RED ghi và đọc tổng kết
+tại \texttt{web\_history}. Cả ba nhánh thuộc \texttt{/smart\_\allowbreak study\_\allowbreak station} trên Firebase Realtime Database~[\ref{pomo:firebase}].
+
+\ifdim\pagetotal>0.76\textheight\clearpage\fi
 \section{Thiết kế 3D sản phẩm}
 
-Mô hình vỏ hộp và giá đỡ 3D của \textbf{Smart Study Station}
-được thiết kế nhằm tích hợp toàn bộ mạch ESP32 DevKit V1 cùng
-các cảm biến và cơ cấu chấp hành thành một trạm đặt bàn học
-hoàn chỉnh.
+\def\pomoImage#1#2{%
+    \ifdefined\includegraphics
+        \includegraphics[width=\linewidth,height=#2,keepaspectratio]{#1}%
+    \else
+        \setbox0=\hbox{\XeTeXpicfile "#1" width \linewidth}%
+        \ifdim\ht0>#2\relax
+            \XeTeXpicfile "#1" height #2\relax
+        \else\box0\fi
+    \fi}
 
-\begin{itemize}
-    \item \textbf{Mặt trước (hướng về người học):}
-        Bố trí cảm biến siêu âm HC-SR04 hướng thẳng ra vị trí
-        ghế ngồi để đo khoảng cách, màn hình LCD $16 \times 2$
-        nghiêng góc dễ quan sát, bàn phím Keypad $4 \times 4$
-        và núm xoay biến trở Dimmer điều chỉnh độ sáng đèn.
+% Nếu ảnh chưa được tải lên, giữ vị trí hình và ghi tên tệp cần bổ sung.
+\def\pomoView#1#2#3{%
+    \begin{minipage}[b]{#1}
+        \centering
+        \pomoFindImage\pomoFile{#2}%
+        \ifx\pomoFile\empty
+            \fbox{\parbox[c][#3][c]{0.90\linewidth}{%
+                \centering\footnotesize\texttt{\detokenize{#2}}}}%
+        \else
+            \pomoImage{\pomoFile}{#3}%
+        \fi
+    \end{minipage}}
 
-    \item \textbf{Mặt trên và cần đèn:}
-        Gắn cụm đèn LED chiếu sáng bàn học, quang trở LDR
-        hướng lên trên để nhận ánh sáng phòng và khe thoát âm
-        cho còi Buzzer.
+\subsection{Hình dáng và vị trí thao tác}
 
-    \item \textbf{Mặt bên và các khe thông khí:}
-        Bố trí cửa sổ thoáng khí cho cảm biến nhiệt độ và độ ẩm
-        DHT22, cảm biến khí gas/khói MQ-2 và cảm biến tiếng ồn
-        nhằm tránh tích nhiệt làm sai lệch kết quả đo.
-
-    \item \textbf{Khoang chứa bên trong:}
-        Cố định board ESP32 DevKit V1, bố trí dây nguồn và
-        dây tín hiệu gọn gàng, đồng thời thiết kế khe cắm
-        nguồn USB cấp điện.
-\end{itemize}
-
-% Chèn ảnh PNG trực tiếp bằng XeLaTeX.
-% Khi chưa có ảnh, hệ thống hiển thị khung giữ chỗ.
+Smart Study Station gồm một hộp đặt ngang trên bàn và một đèn gắn
+trên trụ ở góc trái. Mặt trước hướng về người học. Bàn phím $4\times4$
+nằm bên trái, màn hình LCD $16\times2$ nằm bên phải và núm chỉnh
+sáng ở góc dưới bên phải. Cách bố trí này giúp người học vừa nhập
+thời lượng vừa nhìn được giá trị trên LCD.
 
 \begin{figure}[!htbp]
     \centering
-    \footnotesize
-
-    \begin{minipage}[t]{0.48\linewidth}
-        \centering
-        \IfFileExists{images/3d_isometric.png}{
-            \XeTeXpicfile "images/3d_isometric.png" width 0.95\linewidth
-        }{
-            \fbox{
-                \parbox[c][44mm][c]{0.88\linewidth}{
-                    \centering
-                    \texttt{3d\_isometric.png}
-                }
-            }
-        }
-
-        \smallskip
-        \textit{(a) Góc nhìn phối cảnh tổng thể}
-    \end{minipage}
-    \hfill
-    \begin{minipage}[t]{0.48\linewidth}
-        \centering
-        \IfFileExists{images/3d_front.png}{
-            \XeTeXpicfile "images/3d_front.png" width 0.95\linewidth
-        }{
-            \fbox{
-                \parbox[c][44mm][c]{0.88\linewidth}{
-                    \centering
-                    \texttt{3d\_front.png}
-                }
-            }
-        }
-
-        \smallskip
-        \textit{(b) Mặt trước (LCD, Keypad, HC-SR04, Dimmer)}
-    \end{minipage}
-
+    \small
+    \ifdim\linewidth<430pt
+        \def\pomoFrontHeight{0.225\textheight}\def\pomoOtherHeight{0.195\textheight}
+    \else
+        \def\pomoFrontHeight{0.265\textheight}\def\pomoOtherHeight{0.23\textheight}
+    \fi
+    \pomoView{0.48\linewidth}{3d_front_left.jpg}{\pomoFrontHeight}\hfill
+    \pomoView{0.48\linewidth}{3d_front_right.jpg}{\pomoFrontHeight}\par
+    \smallskip
+    \makebox[0.48\linewidth]{(a) Nhìn từ phía trước bên trái}\hfill
+    \makebox[0.48\linewidth]{(b) Nhìn từ phía trước bên phải}\par
     \medskip
-
-    \begin{minipage}[t]{0.48\linewidth}
-        \centering
-        \IfFileExists{images/3d_side_top.png}{
-            \XeTeXpicfile "images/3d_side_top.png" width 0.95\linewidth
-        }{
-            \fbox{
-                \parbox[c][44mm][c]{0.88\linewidth}{
-                    \centering
-                    \texttt{3d\_side\_top.png}
-                }
-            }
-        }
-
-        \smallskip
-        \textit{(c) Mặt trên và mặt bên (Đèn, LDR, DHT22, MQ-2)}
-    \end{minipage}
-    \hfill
-    \begin{minipage}[t]{0.48\linewidth}
-        \centering
-        \IfFileExists{images/3d_internal.png}{
-            \XeTeXpicfile "images/3d_internal.png" width 0.95\linewidth
-        }{
-            \fbox{
-                \parbox[c][44mm][c]{0.88\linewidth}{
-                    \centering
-                    \texttt{3d\_internal.png}
-                }
-            }
-        }
-
-        \smallskip
-        \textit{(d) Mặt cắt và bố trí linh kiện bên trong}
-    \end{minipage}
-
-    \caption{Thiết kế 3D sản phẩm Smart Study Station ở các góc nhìn khác nhau}
+    \pomoView{0.48\linewidth}{3d_top.jpg}{\pomoOtherHeight}\hfill
+    \pomoView{0.48\linewidth}{3d_rear.jpg}{\pomoOtherHeight}\par
+    \smallskip
+    \makebox[0.48\linewidth]{(c) Nhìn từ trên xuống}\hfill
+    \makebox[0.48\linewidth]{(d) Nhìn từ phía sau}
+    \caption{Mô hình Smart Study Station sau khi ghép các bộ phận.}
     \label{fig:3d_design}
 \end{figure}
 
-
-\section{Giao diện Web và mô tả chức năng}
-
-\subsection{Tổng quan giao diện Node-RED Dashboard 2.0}
-
-Giao diện Web được xây dựng bằng \textbf{Node-RED} kết hợp
-thư viện \textbf{FlowFuse Dashboard 2.0}
-(\texttt{@flowfuse/node-red-dashboard}), truy cập tại đường dẫn
-\texttt{/dashboard/page1} (\textit{Smart Study Desk}).
-
-Giao diện được tổ chức theo bố cục lưới đáp ứng
-(\textit{Responsive Grid}), gồm 4 nhóm chức năng chính
-và 2 kênh thông báo nổi (\textit{Toast/Popup}).
+\clearpage
+\subsection{Tấm mặt trước và khoang linh kiện}
 
 \begin{figure}[!htbp]
     \centering
-    \footnotesize
+    \pomoView{0.78\linewidth}{3d_front_panel.jpg}{0.285\textheight}
+    \caption{Tấm mặt trước với các lỗ lắp cảm biến, cửa sổ LCD và khe luồn cáp.}
+    \label{fig:3d_panel}
+\end{figure}
 
-    \IfFileExists{images/web_dashboard.png}{
-        \XeTeXpicfile "images/web_dashboard.png" width 0.95\linewidth
-    }{
-        \fbox{
-            \parbox[c][68mm][c]{0.95\linewidth}{
-                \centering
-                \texttt{web\_dashboard.png}
-            }
+Trên tấm mặt trước ở Hình~\ref{fig:3d_panel}, hàng lỗ phía trên
+dành cho cụm cảm biến. Cửa sổ chữ nhật bên phải để lộ vùng hiển thị
+của LCD. Bên trái là mặt phẳng để dán bàn phím màng, với một khe hẹp
+ở phía dưới để luồn cáp vào hộp. Bên dưới LCD có hai cụm lỗ nhỏ.
+Lỗ tròn ở góc dưới bên phải dành cho trục núm chỉnh sáng.
+
+\begin{figure}[!htbp]
+    \centering
+    \pomoView{0.78\linewidth}{3d_housing.jpg}{0.285\textheight}
+    \caption{Thân hộp và bốn trụ bắt vít khi tháo tấm mặt trước.}
+    \label{fig:3d_housing}
+\end{figure}
+
+Bốn lỗ ở các góc của tấm mặt trước khớp với bốn trụ bắt vít trong
+thân hộp ở Hình~\ref{fig:3d_housing}. Khi tháo vít, người lắp có thể
+nhấc tấm mặt trước để tiếp cận bo mạch và các đầu nối. Khoang trống
+giữa các trụ dành cho ESP32 và dây dẫn.
+
+Khi lắp thử, cần kiểm tra khoảng hở phía sau LCD và núm xoay, chừa
+đủ chiều dài cáp để mở nắp và tránh kẹp dây vào các trụ vít.
+Ở chế độ tự động, nên so sánh số đọc của quang trở trước và sau khi bật đèn.
+Nếu ánh đèn chiếu thẳng vào quang trở, đèn có thể bật tắt liên tục.
+
+\clearpage
+\section{Giao diện web và các chức năng}
+
+Trang \textit{Smart Study Desk} dùng FlowFuse Dashboard 2.0 trên Node-RED~[\ref{pomo:dashboard}].
+Khi chạy Node-RED tại máy cá nhân, người dùng mở
+\texttt{http://localhost:1880/\allowbreak dashboard/\allowbreak page1}. Từ máy khác, trình
+duyệt cần truy cập được máy chủ Node-RED. Kết nối MQTT qua Internet
+đảm nhiệm việc trao đổi dữ liệu giữa máy chủ và ESP32.
+
+\begin{figure}[!htbp]
+    \centering
+    \def\pomoPanel#1#2{%
+        \fbox{\parbox[t][25mm][t]{0.45\linewidth}{%
+            \raggedright\textbf{#1}\par\smallskip\hrule\smallskip #2}}}
+    \pomoFindImage\pomoWeb{web_dashboard.png}
+    \ifx\pomoWeb\empty
+        \small
+        \setlength{\fboxsep}{0.01\linewidth}
+        \pomoPanel{Môi trường và cảm biến}{%
+            Nhiệt độ $28{,}5\,^{\circ}$C \quad Độ ẩm 65\%\\
+            Độ ồn 12\% \quad Khí 1050 ADC\\
+            Biểu đồ nhiệt độ và độ ồn trong 10 phút
+        }\hfill
+        \pomoPanel{Trạng thái và giám sát}{%
+            Đang học \quad \texttt{18:24 / 25:00}\\
+            Rời bàn 1 lần \quad Cảnh báo ồn 0 lần\\
+            Có người ngồi (35~cm) \quad Đèn bật (78\%)
+        }\par\smallskip
+        \pomoPanel{Điều khiển từ xa và nhắn tin LCD}{%
+            Tổng 50 phút \quad Học 25 phút \quad Nghỉ 5 phút\\
+            Tạm dừng / Tiếp tục \quad Kết thúc sớm\\
+            Đèn tự động \quad Gửi lên màn LCD
+        }\hfill
+        \pomoPanel{Lịch sử buổi học}{%
+            19 giờ 30 \quad 50 phút \quad Khá\\
+            Rời bàn 2 lần \quad Cảnh báo ồn 1 lần\\
+            Xóa bảng (RAM) \quad Tải từ Firebase
         }
-    }
-
-    \caption{Giao diện giám sát và điều khiển từ xa trên Node-RED Dashboard 2.0}
+        \caption{Minh họa bốn nhóm chức năng trên web bằng dữ liệu ví dụ.}
+    \else
+        \pomoImage{\pomoWeb}{0.235\textheight}
+        \caption{Giao diện Smart Study Desk trên Node-RED.}
+    \fi
     \label{fig:web_dashboard}
 \end{figure}
 
+\subsection{Đọc dữ liệu từ bàn học}
 
-\subsection{Mô tả chi tiết các nhóm chức năng trên Web}
+Về mức độ phức tạp, giao diện web thuộc nhóm \textbf{nhiều tính năng hỗ trợ}:
+ngoài việc theo dõi số đo cảm biến thời gian thực và điều khiển thiết bị
+đầu ra (đèn, LCD) từ xa qua Internet, trang web còn có biểu đồ lịch sử
+10~phút, bảng lịch sử phiên học kèm ô tìm kiếm, đồng bộ dữ liệu hai chiều
+với Firebase, chuẩn hóa tiếng Việt cho tin nhắn LCD, tự động chấm nhận xét
+cuối phiên và kết nối thông báo qua \texttt{ntfy.sh} lẫn email HTML.
 
+Bốn đồng hồ hiển thị nhiệt độ, độ ẩm, mức ồn và tín hiệu khí.
+Hai biểu đồ đường cho thấy nhiệt độ và mức ồn thay đổi thế nào
+trong 10~phút gần nhất. Node-RED quy đổi mức ồn từ thang ADC 0--4095
+sang phần trăm. Ví dụ, giá trị 2501 hiển thị thành 61\% sau khi làm
+tròn. ESP32 vẫn so sánh giá trị gốc với ngưỡng 2500.
+
+Khung trạng thái phân biệt chờ, chào, ba bước nhập liệu, chạy và tạm dừng.
+Trong trạng thái chạy, cờ \texttt{is\_break} cho biết người dùng đang
+học hay nghỉ. Các ô còn lại hiển thị khoảng cách, ánh sáng, chế độ và
+độ sáng đèn, số lần gián đoạn cùng sự kiện hoặc lệnh gần nhất.
+
+\subsection{Điều khiển phiên học, đèn và LCD}
+
+Biểu mẫu đặt sẵn các giá trị 50, 25 và 5~phút. Web kiểm tra thời lượng
+trước khi gửi lệnh. Nếu đã có phiên đang chạy hoặc tạm dừng, ESP32
+từ chối tạo phiên mới. Người dùng có thể tiếp tục phiên cũ, kết thúc
+sớm hoặc chuyển đèn giữa ba chế độ tắt, bật và tự động. Thông báo
+\textit{đã gửi lệnh} cho biết Node-RED đã gửi yêu cầu. Người dùng kiểm tra
+trạng thái đèn thực tế qua mức PWM do ESP32 trả về.
+
+Với lời nhắn \textit{Nghỉ 5 phút nhé}, Node-RED chuyển thành
+\texttt{Nghi 5 phut nhe} và đặt ở dòng dưới tiêu đề trên LCD.
+Tin dài 17--32 ký tự dùng cả hai dòng. Tin dài 33--64 ký tự cuộn ở
+dòng dưới. Web từ chối tin rỗng hoặc quá 64 ký tự sau khi chuẩn hóa.
+LCD hiển thị trong 10~giây. Nhấn phím bất kỳ để đóng tin sớm.
+
+\subsection{Tra cứu lịch sử}
+
+Khi nhận tổng kết, Node-RED ghi thời điểm nhận, số phút học, số lần
+rời bàn, số cảnh báo ồn và nhận xét. Bảng có ô tìm kiếm và giữ tối đa
+50 phiên mới nhất. Nút \textit{Xóa bảng (RAM)} chỉ xóa bản tạm.
+Khi khởi động hoặc khi người dùng chọn \textit{Tải từ Firebase},
+Node-RED đọc lịch sử, sắp theo thời gian giảm dần rồi chọn 50 dòng đầu.
+
+\ifdim\pagetotal>0.76\textheight\clearpage\fi
+\subsection{Nhận xét cuối phiên và thông báo}
+
+Với một phiên hoàn tất, Node-RED xét riêng từng bộ đếm. Nếu cả hai
+bằng 0, bảng ghi \textit{Tốt}. Nếu có ít nhất một sự kiện và mỗi
+loại dưới 3 lần, bảng ghi \textit{Khá}. Khi một trong hai bộ đếm có giá trị
+từ 3 trở lên, bảng ghi \textit{Mất tập trung}. Nếu người học chủ động dừng,
+nhãn \textit{Kết thúc sớm} được ưu tiên bất kể số lần gián đoạn.
+
+Node-RED gửi thông báo qua ntfy.sh tới điện thoại đăng ký nhận tin~[\ref{pomo:ntfy}].
+Cảnh báo khí có mức \texttt{urgent}, nhắc đổi pha và tổng kết có mức
+\texttt{high}. Khi kết thúc phiên, Node-RED còn gửi email HTML qua
+Gmail SMTP (cổng 465). Người học có thể xem lại thời điểm kết thúc,
+thời lượng học, hai bộ đếm và nhận xét ngay trong thư.
+
+\section{Kiểm thử và giới hạn của mô hình}
+
+\subsection{Kết quả kiểm thử logic}
+
+Các phép thử trong Bảng~\ref{tab:tests} chạy riêng các hàm C++ của
+ESP32 với đầu vào mô phỏng và các hàm JavaScript trong luồng Node-RED
+với bản tin mẫu. Thời gian trong phép thử đồng hồ tính theo số lần
+gọi hàm cập nhật mỗi giây. Phép thử không đo độ trễ mạng hay sai số
+đồng hồ trên mạch thật.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Kết quả kiểm thử với dữ liệu mô phỏng}
+    \label{tab:tests}
+    \smallskip
+    \small
+    \renewcommand{\arraystretch}{1.28}
+    \setlength{\tabcolsep}{0.015\linewidth}
+    \begin{tabular}{@{}p{0.44\linewidth}p{0.52\linewidth}@{}}
+        \hline
+        \textbf{Điều kiện thử} & \textbf{Kết quả quan sát được} \\
+        \hline
+        Mục tiêu 50 hoặc 30 phút, mỗi lượt học 25 phút, nghỉ 5 phút.
+        & Phiên kết thúc sau lần lượt 3300 và 2100 nhịp giây. Thời gian nghỉ không cộng vào mục tiêu. \\
+        Dừng sớm sau 121 giây học.
+        & Bản tin tổng kết ghi 3 phút và đặt cờ kết thúc sớm. \\
+        Vắng mặt và giữ tín hiệu ồn ở 2501 trong 10 giây.
+        & Ghi một lần rời bàn ở giây thứ 3 và một cảnh báo ồn ở giây thứ 5. Đến giây thứ 10 cả hai vẫn bằng 1. \\
+        Giữ MQ-2 ở 3200, sau đó hạ xuống 2600 rồi 2599.
+        & ESP32 chưa báo ở 1499~ms, báo ở 1500~ms, tiếp tục báo ở 2600 và tắt ở 2599. \\
+        Nhập 0, 1, 10 và 11 phút nghỉ trên web.
+        & Node-RED chỉ tạo lệnh với 1 và 10 phút. \\
+        Gửi tin dài 16, 17, 32, 33, 64 và 65 ký tự ASCII.
+        & Web bật cuộn cho tin 33 và 64 ký tự, từ chối tin 65 ký tự. \\
+        Hoàn tất với 2 lần rời bàn và 2 đợt ồn, sau đó thử với 3 lần rời bàn và 0 đợt ồn.
+        & Bảng ghi \textit{Khá} ở trường hợp đầu và \textit{Mất tập trung} ở trường hợp sau. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Giới hạn khi vận hành}
+
+\textbf{Thời điểm cảnh báo.}
+Node-RED bật cờ cảnh báo ngay khi nhận một mẫu từ 3200 trở lên,
+còn ESP32 kiểm tra thêm điều kiện duy trì $1{,}5$~giây. Vì vậy, web
+có thể tạm chặn lệnh phiên và lời nhắn trước khi còi kêu. Thông báo
+khẩn đến điện thoại được tạo khi Node-RED nhận bản tin \texttt{alarm}.
+
+\textbf{Lịch sử khi mất kết nối.}
+Khi mất MQTT, người học vẫn có thể dùng bàn phím và đồng hồ tại bàn.
+Nếu phiên kết thúc trong lúc mất kết nối, ESP32 bỏ qua bước gửi tổng kết
+và không có hàng đợi để gửi bù. Khi đó, bảng lịch sử và email có thể
+thiếu phiên vừa học dù LCD đã báo hoàn tất.
+
+\clearpage
+\section{Phân công công việc}
+
+Nhóm thực hiện 17 đầu việc. Tỷ lệ trong
+Bảng~\ref{tab:task_assignment} tính trên tổng khối lượng của cả nhóm.
+Bảng~\ref{tab:task_summary} tổng hợp các đầu việc theo thành viên.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Phân công theo từng đầu việc}
+    \label{tab:task_assignment}
+    \smallskip
+    \small
+    \setlength{\tabcolsep}{0.008\linewidth}
+    \ifdim\baselineskip>12.5pt\footnotesize\fi
+    \renewcommand{\arraystretch}{1.21}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l p{0.54\linewidth} l r@{}}
+        \hline
+        \textbf{Mã} & \textbf{Nội dung công việc} & \textbf{Người phụ trách} & \textbf{Tỷ lệ} \\
+        \hline
+        CV01 & \raggedright Dùng HC-SR04 đo khoảng cách, nhận biết người ngồi và đếm số lần rời bàn.
+             & Ngô Quang Thắng & 5\% \\
+        CV02 & \raggedright Lập trình LCD $16\times2$ qua I2C: lời chào, thông số nhập, đồng hồ, hàm hiển thị chung và thông báo.
+             & Ngô Quang Thắng & 6\% \\
+        CV03 & \raggedright Điều khiển còi báo thao tác, chuyển pha và phát âm báo động khi nhận cờ cảnh báo khí/khói.
+             & Ngô Quang Thắng & 3\% \\
+        CV04 & \raggedright Đọc nhiệt độ, độ ẩm từ DHT22 và hiển thị lên LCD khi người dùng chọn phím \texttt{D}.
+             & Ngô Quang Thắng & 3\% \\
+        CV05 & \raggedright Đọc quang trở LDR và biến trở Dimmer để xác định ánh sáng tại bàn và mức sáng người dùng chọn.
+             & Lê Thanh Hải & 4\% \\
+        CV06 & \raggedright Điều chỉnh độ sáng LED bằng PWM, hỗ trợ chế độ tự động và bật tắt từ xa.
+             & Lê Thanh Hải & 4\% \\
+        CV07 & \raggedright Quét bàn phím $4\times4$ để nhập thời lượng và xử lý phím chức năng (\texttt{A}--\texttt{D}, \texttt{*}, \texttt{\#}).
+             & Lê Thanh Hải & 7\% \\
+        CV08 & \raggedright Mô phỏng tiếng ồn bằng biến trở, lấy trung bình số đọc MQ-2 và xử lý cờ ngưỡng báo động khí/khói.
+             & Lê Thanh Hải & 6\% \\
+        \hline
+        CV09 & \raggedright Lập trình máy trạng thái Pomodoro, chuyển pha học và nghỉ, tạm dừng, tiếp tục và kết thúc phiên.
+             & Lê Thanh Hải & 9\% \\
+        CV10 & \raggedright Kết nối Wi-Fi, trao đổi JSON qua MQTT TLS (EMQX Cloud) và lưu trữ dữ liệu cảm biến lên Firebase.
+             & Ngô Quang Thắng & 10\% \\
+        \hline
+        CV11 & \raggedright Xây dựng đồng hồ cảm biến và biểu đồ nhiệt độ, mức ồn trên FlowFuse Dashboard 2.0.
+             & Ngô Quang Thắng & 6\% \\
+        CV12 & \raggedright Xây dựng bảng lịch sử, tìm kiếm, nhận xét cuối phiên, đồng bộ Firebase và xuất luồng web (\texttt{.JSON}).
+             & Ngô Quang Thắng & 7\% \\
+        CV13 & \raggedright Hiển thị trạng thái, điều khiển phiên học và đèn từ xa qua Internet, gửi lời nhắn lên LCD.
+             & Lê Thanh Hải & 9\% \\
+        CV14 & \raggedright Gửi thông báo đẩy qua \texttt{ntfy.sh} khi đổi pha, tổng kết và cảnh báo khẩn cấp về điện thoại.
+             & Ngô Quang Thắng & 4\% \\
+        CV15 & \raggedright Soạn email tổng kết bằng HTML và gửi qua Gmail SMTP trên cổng 465.
+             & Lê Thanh Hải & 5\% \\
+        \hline
+        CV16 & \raggedright Thiết kế vỏ 3D (file \texttt{.STL}), sơ đồ mạch Wokwi và kiểm thử các tình huống cảm biến.
+             & Ngô Quang Thắng & 6\% \\
+        CV17 & \raggedright Kiểm thử logic ESP32 và Node-RED, tổng hợp báo cáo (\texttt{.PDF}) và nội dung thuyết trình (\texttt{.PPTX}).
+             & Lê Thanh Hải & 6\% \\
+        \hline
+        \multicolumn{3}{@{}l}{\textbf{Tổng cộng}} & \textbf{100\%} \\
+        \hline
+    \end{tabular*}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Khối lượng công việc theo thành viên}
+    \label{tab:task_summary}
+    \smallskip
+    \small
+    \setlength{\tabcolsep}{0.008\linewidth}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l p{0.40\linewidth} r r@{}}
+        \hline
+        \textbf{Thành viên} & \textbf{MSSV} & \textbf{Mã công việc} & \textbf{Số việc} & \textbf{Tỷ lệ} \\
+        \hline
+        Lê Thanh Hải & 23127360 & \raggedright CV05--CV09, CV13, CV15, CV17 & 8 & 50\% \\
+        Ngô Quang Thắng & 23127473 & \raggedright CV01--CV04, CV10--CV12, CV14, CV16 & 9 & 50\% \\
+        \hline
+        \multicolumn{3}{@{}l}{\textbf{Tổng cộng}} & \textbf{17} & \textbf{100\%} \\
+        \hline
+    \end{tabular*}
+\end{table}
+
+\clearpage
+\section{Tài liệu tham khảo}
+
+% Dùng các lệnh LaTeX cơ bản để không cần tệp .bib hay gói bổ sung.
+\begingroup
+\renewcommand{\theenumi}{\arabic{enumi}}
+\renewcommand{\labelenumi}{[\theenumi]}
+\raggedright
 \begin{enumerate}
-    \item \textbf{Môi trường và cảm biến (6 widget)}
-
-    \begin{itemize}
-        \item \textbf{4 đồng hồ đo dạng kim (Gauge):}
-            Hiển thị trực quan các thông số môi trường theo
-            dải màu cảnh báo, bao gồm:
-            \begin{itemize}
-                \item Nhiệt độ từ 0--50$^{\circ}$C, đổi màu
-                    tại các mốc 28$^{\circ}$C và 35$^{\circ}$C.
-
-                \item Độ ẩm từ 0--100\%.
-
-                \item Độ ồn từ 0--100\%, quy đổi từ
-                    giá trị ADC 0--4095.
-
-                \item Khí gas/khói MQ-2 từ 0--4095~ADC,
-                    cảnh báo màu vàng từ 2600 và màu đỏ từ 3200.
-            \end{itemize}
-
-        \item \textbf{2 biểu đồ đường thời gian thực (Line Chart):}
-            Hiển thị sự thay đổi của nhiệt độ ($^{\circ}$C)
-            và độ ồn (\%) trong 10~phút gần nhất.
-    \end{itemize}
-
-    \item \textbf{Trạng thái và giám sát (4 widget Text và 2 lớp thông báo)}
-
-    \begin{itemize}
-        \item \textbf{Trạng thái bàn học:}
-            Hiển thị đồng bộ trạng thái hiện tại của ESP32,
-            bao gồm \textit{Nghỉ}, \textit{Màn hình chào},
-            \textit{Cài đặt}, \textit{Đang học},
-            \textit{Nghỉ giải lao} và \textit{Tạm dừng}.
-            Đồng hồ hiển thị theo định dạng \texttt{MM:SS / TM:00}
-            và chuyển sang cảnh báo đỏ khi có cháy.
-
-        \item \textbf{Giám sát phiên học:}
-            Thống kê số lần rời bàn, số lần vi phạm tiếng ồn,
-            trạng thái bật/tắt, phần trăm độ sáng và chế độ
-            hoạt động hiện tại của đèn.
-
-        \item \textbf{Hiện diện và ánh sáng:}
-            Hiển thị trạng thái có người ngồi hoặc vắng mặt,
-            khoảng cách đo được (cm) và đánh giá môi trường
-            sáng/tối từ cảm biến LDR.
-
-        \item \textbf{Sự kiện, lệnh gần nhất và thông báo nổi:}
-            Ghi lại thời gian xảy ra các sự kiện vi phạm,
-            lệnh đã gửi và trạng thái đồng bộ Firebase.
-            Thông báo thông thường được hiển thị ở góc màn hình
-            trong 4~s. Cảnh báo cháy hoặc lỗi nhập liệu được
-            hiển thị bằng popup màu đỏ trong 10~s.
-    \end{itemize}
-
-    \item \textbf{Điều khiển từ xa và nhắn tin LCD (6 widget)}
-
-    \begin{itemize}
-        \item \textbf{Form tạo phiên học Pomodoro từ xa:}
-            Cho phép nhập tổng thời gian học, chu kỳ học
-            và thời gian nghỉ, với giá trị mặc định lần lượt
-            là 50, 25 và 5~phút. Hệ thống tự kiểm tra điều kiện
-            thời gian nghỉ $\le 10$~phút và chặn lệnh
-            khi đang có báo cháy.
-
-        \item \textbf{Các nút điều khiển phiên học và đèn:}
-            Bao gồm nút \textit{Tạm dừng / Tiếp tục}
-            (\texttt{toggle\_pause}), nút \textit{Kết thúc sớm}
-            (\texttt{stop\_session}) và cụm nút chọn 3 chế độ đèn
-            gồm \textit{Tắt đèn}, \textit{Bật đèn}
-            và \textit{Tự động (LDR)}.
-
-        \item \textbf{Form gửi lời nhắn lên LCD và khung xem trước:}
-            Chuẩn hóa chuỗi tiếng Việt có dấu sang ASCII không dấu
-            do màn hình LCD HD44780 không hỗ trợ bảng mã Unicode
-            tiếng Việt. Nội dung được giới hạn tối đa 64~ký tự,
-            tự động chia thành 2 dòng 16 cột hoặc bật chế độ
-            cuộn ngang khi lời nhắn dài hơn 32~ký tự.
-            Giao diện cung cấp khung xem trước nội dung
-            hiển thị trên LCD.
-    \end{itemize}
-
-    \item \textbf{Lịch sử buổi học (3 widget)}
-
-    \begin{itemize}
-        \item \textbf{Bảng lịch sử buổi học (\texttt{ui-table}):}
-            Lưu tối đa 50~buổi học với 5 cột gồm
-            \textit{Thời gian}, \textit{Thời lượng},
-            \textit{Rời bàn}, \textit{Cảnh báo ồn}
-            và \textit{Đánh giá}, kèm theo thanh tìm kiếm.
-
-            Hệ thống tự động đánh giá buổi học theo 4 mức:
-            \begin{itemize}
-                \item Tốt.
-                \item Khá.
-                \item Mất tập trung ($\ge 3$~lần rời bàn
-                    hoặc vi phạm tiếng ồn).
-                \item Kết thúc sớm.
-            \end{itemize}
-
-        \item \textbf{Nút xóa bảng (RAM) và tải từ Firebase:}
-            Cho phép xóa dữ liệu hiển thị tạm thời trên RAM
-            mà vẫn giữ nguyên dữ liệu gốc trên Cloud.
-            Người dùng có thể tải lại lịch sử từ Firebase
-            bất cứ lúc nào.
-    \end{itemize}
+    \setlength{\itemsep}{0.6em}
+    \item\label{pomo:esp32}
+        Espressif Systems. \textit{ESP32 Series Datasheet}, phiên bản 4.3, 2023.
+    \item\label{pomo:dashboard}
+        OpenJS Foundation. \textit{Node-RED Documentation}.
+        FlowFuse. \textit{FlowFuse Dashboard 2.0 User Guide}, 2024--2025.
+    \item\label{pomo:pomodoro}
+        Francesco Cirillo. \textit{The Pomodoro Technique: The Acclaimed
+        Time-Management System That Has Transformed How We Work}.
+        Currency Publishing, 2018.
+    \item\label{pomo:emqx}
+        EMQ Technologies. \textit{EMQX Cloud Documentation}.
+        Triển khai máy chủ MQTT và kết nối qua TLS.\par
+        \texttt{https://docs.emqx.com/\allowbreak en/\allowbreak cloud/\allowbreak latest/}
+    \item\label{pomo:firebase}
+        Google Firebase. \textit{Firebase Realtime Database REST API Documentation}.\par
+        \texttt{https://firebase.google.com/\allowbreak docs/\allowbreak database/\allowbreak rest/\allowbreak start}
+    \item\label{pomo:ntfy}
+        Philipp C. Heckel. \textit{ntfy Documentation}.
+        Gửi và nhận thông báo qua HTTP.\par
+        \texttt{https://docs.ntfy.sh/}
+    \item\label{pomo:platformio}
+        PlatformIO. \textit{PlatformIO Core \& ESP32 Arduino Framework Documentation}.\par
+        \texttt{https://docs.platformio.org/}
+    \item\label{pomo:wokwi}
+        Wokwi. \textit{Wokwi ESP32 Online Simulator Documentation}.\par
+        \texttt{https://docs.wokwi.com/}
 \end{enumerate}
-
-
-\subsection{Đánh giá độ phức tạp của hệ thống Web}
-
-Website của đồ án tích hợp các chức năng giám sát môi trường,
-điều khiển thiết bị, quản lý phiên học, lưu trữ dữ liệu
-và gửi thông báo. Độ phức tạp của hệ thống được thể hiện
-qua các thành phần sau:
-
-\begin{itemize}
-    \item \textbf{Thành phần giao diện:}
-        Hệ thống gồm \textbf{19 widget} được phân thành
-        4 nhóm chức năng chính gồm giám sát môi trường,
-        theo dõi vi phạm, điều khiển tương tác và quản lý
-        lịch sử buổi học, cùng với 2 luồng thông báo nổi
-        phân theo mức độ khẩn cấp.
-
-    \item \textbf{Xử lý logic và đồng bộ trạng thái:}
-        Phía backend Node-RED sử dụng các \texttt{function} node
-        để ánh xạ trạng thái FSM của ESP32, đồng bộ trạng thái
-        báo cháy theo ngưỡng \textit{Hysteresis} (3200/2600),
-        khóa các nút tạo và điều khiển phiên học khi xảy ra
-        báo cháy, tự động xếp loại chất lượng buổi học
-        và xử lý chuỗi Unicode tiếng Việt sang ASCII
-        phù hợp với màn hình LCD $16 \times 2$.
-
-    \item \textbf{Tích hợp các dịch vụ Cloud:}
-        Hệ thống kết nối đồng thời với 4 dịch vụ bên ngoài:
-        \begin{itemize}
-            \item \textbf{EMQX Cloud:}
-                Truyền nhận dữ liệu hai chiều thông qua MQTT TLS.
-
-            \item \textbf{Firebase Realtime Database:}
-                Lưu trữ dữ liệu cảm biến và lịch sử buổi học
-                thông qua REST API.
-
-            \item \textbf{ntfy.sh:}
-                Gửi Push Notification theo mức độ ưu tiên.
-
-            \item \textbf{Gmail SMTP:}
-                Tạo và gửi báo cáo tổng kết buổi học
-                dưới dạng bảng HTML.
-        \end{itemize}
-\end{itemize}
+\endgroup

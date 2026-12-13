@@ -1,7 +1,7 @@
 \section{Thông tin nhóm và tên sản phẩm}
 % Dán toàn bộ nội dung này vào sau bìa, trước \end{document}.
 % Tải thư mục images/ lên Overleaf hoặc đặt các ảnh cạnh tệp .tex chính.
-% Sơ đồ IoT: iot_architecture.pdf (cần graphicx). Nếu thiếu, dùng hình rút gọn bên dưới.
+% Sơ đồ IoT: iot_architecture.png (cần graphicx). Nếu thiếu, dùng hình rút gọn bên dưới.
 % Ảnh mô hình: 3d_front_left.jpg, 3d_front_right.jpg, 3d_top.jpg,
 % 3d_rear.jpg, 3d_front_panel.jpg, 3d_housing.jpg.
 % Ảnh web tùy chọn: web_dashboard.png. Khi chưa có ảnh này, dùng sơ đồ minh họa.
@@ -147,7 +147,7 @@ TLS trên cổng 8883~[\ref{pomo:emqx}]. Cả hai đều có thể ghi trực ti
 
 \begin{figure}[!htbp]
     \centering
-    \pomoFindImage\pomoDiagram{iot_architecture.pdf}
+    \pomoFindImage\pomoDiagram{iot_architecture.png}
     \ifdefined\includegraphics\else\let\pomoDiagram\empty\fi
     \ifx\pomoDiagram\empty
         \footnotesize

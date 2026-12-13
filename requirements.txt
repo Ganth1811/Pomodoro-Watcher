@@ -1,0 +1,5 @@
+# Python tools for building and flashing the ESP32 firmware with PlatformIO
+# Install into a virtual environment:
+#   python -m venv .venv
+#   .\.venv\Scripts\python -m pip install -r requirements.txt
+platformio>=6.2.0

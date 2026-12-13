@@ -20,12 +20,12 @@
 #define FIREBASE_HOST "pomodoro-609d4-default-rtdb.asia-southeast1.firebasedatabase.app"
 #define FIREBASE_AUTH "E7bfgkFSgxL9QryTKIjiBoxia1fPNtyRoOPlyFpQ"
 
-#define TOPIC_TELEMETRY "study_desk/telemetry"
-#define TOPIC_EVENT "study_desk/event"
-#define TOPIC_NOTIFY "study_desk/notify"
-#define TOPIC_ALARM "study_desk/alarm"
-#define TOPIC_EMAIL "study_desk/email"
-#define TOPIC_COMMAND "study_desk/command"
+#define TOPIC_TELEMETRY "pomodoro/telemetry"
+#define TOPIC_EVENT "pomodoro/event"
+#define TOPIC_NOTIFY "pomodoro/notify"
+#define TOPIC_ALARM "pomodoro/alarm"
+#define TOPIC_EMAIL "pomodoro/email"
+#define TOPIC_COMMAND "pomodoro/command"
 
 #define PIN_SDA 21
 #define PIN_SCL 22
@@ -202,11 +202,11 @@ void showEnv() {
   lcdShow(l1, l2);
 }
 
-void showFireAlarm(int gas) {
+void showGasAlert(int gas) {
   lcd.backlight();
   char l2[17];
-  snprintf(l2, sizeof(l2), "CHAY! GAS:%4d", gas);
-  lcdShow("!!! CANH BAO !!!", l2);
+  snprintf(l2, sizeof(l2), "GAS CAO:%4d ADC", gas);
+  lcdShow("CANH BAO KHOI!", l2);
 }
 
 void restoreScreen() {
@@ -512,8 +512,6 @@ void handleCommand(const char *json) {
     return;
   }
 
-  if (isFireAlarm) return;
-
   if (strcmp(cmd, "start_session") == 0) {
     if (sysState == STATE_RUNNING || sysState == STATE_PAUSED) {
       beep(2, 80, 80);
@@ -622,7 +620,7 @@ void syncNet() {
   }
 }
 
-// 24/7 fire alarm with hysteresis (3200 trigger / 2600 clear)
+// 24/7 gas/smoke warning with hysteresis (3200 trigger / 2600 clear) - non-blocking
 void checkFireAlarm(unsigned long now) {
   if (!isFireAlarm) {
     if (gasRaw < FIRE_ON_RAW) {
@@ -639,13 +637,14 @@ void checkFireAlarm(unsigned long now) {
     isFireAlarm = true;
     gasHighPending = false;
     sirenOn = true;
-    msgActive = false;
     tone(PIN_BUZZER, 3000);
-    showFireAlarm(gasRaw);
+    if (!msgActive && (sysState == STATE_IDLE || sysState == STATE_WELCOME)) {
+      showGasAlert(gasRaw);
+    }
     if (mqtt.connected()) {
-      char buf[180];
+      char buf[190];
       snprintf(buf, sizeof(buf),
-               "{\"event\":\"fire_detected\",\"gas\":%d,\"temp\":%.1f,\"msg\":\"KHAN CAP! Phat hien khoi/chay tai ban hoc!\"}",
+               "{\"event\":\"gas_high\",\"gas\":%d,\"temp\":%.1f,\"msg\":\"CANH BAO! Nong do khoi/khi gas dang tang cao tai ban hoc!\"}",
                gasRaw, tempC);
       mqtt.publish(TOPIC_ALARM, buf);
     }
@@ -663,7 +662,9 @@ void checkFireAlarm(unsigned long now) {
     sirenOn = !sirenOn;
     if (sirenOn) tone(PIN_BUZZER, 3000);
     else noTone(PIN_BUZZER);
-    showFireAlarm(gasRaw);
+    if (!msgActive && (sysState == STATE_IDLE || sysState == STATE_WELCOME)) {
+      showGasAlert(gasRaw);
+    }
   }
 }
 
@@ -726,7 +727,7 @@ void pollSensors(unsigned long now) {
   bool inSession = (sysState == STATE_RUNNING || sysState == STATE_PAUSED);
   lampPwm = updateLamp(inSession);
 
-  if (!isFireAlarm && sysState == STATE_IDLE && present) {
+  if (sysState == STATE_IDLE && present) {
     sysState = STATE_WELCOME;
     if (!msgActive) showWelcome();
   }
@@ -735,7 +736,7 @@ void pollSensors(unsigned long now) {
     checkFocus(present, now);
   }
 
-  if (!isFireAlarm && !msgActive && subView != VIEW_MAIN && inSession) {
+  if (!msgActive && subView != VIEW_MAIN && inSession) {
     if (now - subViewStartMs >= SUBVIEW_TIMEOUT_MS) {
       subView = VIEW_MAIN;
       showRunning();
@@ -764,7 +765,7 @@ void pollSensors(unsigned long now) {
 }
 
 void updateOverlay() {
-  if (!msgActive || isFireAlarm) return;
+  if (!msgActive) return;
 
   unsigned long now = millis();
   if (now - msgStartMs >= msgDurationMs) {
@@ -806,7 +807,7 @@ void tickTimer() {
         : "Het gio nghi! Quay lai ban hoc tiep nhe.");
   }
 
-  if (!isFireAlarm && !msgActive && subView == VIEW_MAIN) showRunning();
+  if (!msgActive && subView == VIEW_MAIN) showRunning();
 }
 
 void setup() {
@@ -835,7 +836,7 @@ void loop() {
   syncNet();
 
   char key = keypad.getKey();
-  if (key && !isFireAlarm) {
+  if (key) {
     if (msgActive) {
       msgActive = false;
       restoreScreen();
